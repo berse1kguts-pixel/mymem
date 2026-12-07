@@ -3,574 +3,585 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Schierke</title>
+<title>Schierke · 知识工作台</title>
 <link rel="icon" href="/ui/schierke-icon.png" type="image/png">
 <style>
   :root {
-    --bg: #f6f5f2; --card: #ffffff; --ink: #1c1b19; --muted: #8a857e;
-    --line: #e9e5df; --accent: #ff6900; --accent-deep: #d95700;
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1c1b19; --muted: #868078;
+    --line: #e8e3dc; --soft: #f2efe9; --accent: #ff6900; --accent-deep: #d95700;
     --decision: #3b5bdb; --lesson: #d97706; --convention: #0f9d70;
-    --context: #64748b; --archive: #9a7b5f;
-    --read: 760px;
+    --context: #64748b; --archive: #9a7b5f; --architecture: #7c3aed;
+    --danger: #dc2626; --side-w: 254px; --read: 800px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     background: var(--bg); color: var(--ink);
-    font: 15px/1.65 "MiSans", "HarmonyOS Sans SC", "PingFang SC",
+    font: 14.5px/1.65 "MiSans", "HarmonyOS Sans SC", "PingFang SC",
       "Microsoft YaHei", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   a { color: inherit; text-decoration: none; }
+  button { font: inherit; }
+
+  /* 细圆角滚动条 */
+  html, .side { scrollbar-width: thin; scrollbar-color: #dcd5cc transparent; }
+  html::-webkit-scrollbar, .side::-webkit-scrollbar { width: 6px; height: 6px; }
+  html::-webkit-scrollbar-track, .side::-webkit-scrollbar-track { background: transparent; }
+  html::-webkit-scrollbar-thumb, .side::-webkit-scrollbar-thumb { background: #dcd5cc; border-radius: 999px; }
+  html::-webkit-scrollbar-thumb:hover, .side::-webkit-scrollbar-thumb:hover { background: #c9c0b5; }
 
   /* ===== 左侧导航 ===== */
   .side {
-    position: fixed; inset: 0 auto 0 0; width: 236px;
-    padding: 26px 18px 20px; background: #fbfaf8;
+    position: fixed; inset: 0 auto 0 0; width: var(--side-w);
+    padding: 20px 16px 16px; background: #fbfaf7;
     border-right: 1px solid var(--line);
     overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
-    scrollbar-width: thin; scrollbar-color: #ddd7cf transparent;
+    z-index: 20;
   }
-  /* 细圆角滚动条，隐藏系统箭头，和暖色主题一致 */
-  .side::-webkit-scrollbar { width: 6px; height: 6px; }
-  .side::-webkit-scrollbar-track { background: transparent; }
-  .side::-webkit-scrollbar-thumb {
-    background: #ddd7cf; border-radius: 999px;
+  .brand-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 12px;
   }
-  .side::-webkit-scrollbar-thumb:hover { background: #cdc5bb; }
-  .side::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-  html { scrollbar-width: thin; scrollbar-color: #ddd7cf transparent; }
-  html::-webkit-scrollbar { width: 8px; height: 8px; }
-  html::-webkit-scrollbar-track { background: transparent; }
-  html::-webkit-scrollbar-thumb { background: #ddd7cf; border-radius: 999px; }
-  html::-webkit-scrollbar-thumb:hover { background: #cdc5bb; }
-  html::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .brand-row { display: flex; align-items: center; gap: 9px; }
   .brand-mark {
-    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-    box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(0,0,0,.06);
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(0,0,0,.07);
   }
-  .brand { font-size: 25px; font-weight: 800; letter-spacing: -.6px; line-height: 1.1; }
-  .side input {
-    width: 100%; font: inherit; font-size: 13px; padding: 10px 13px;
-    border: 1px solid transparent; border-radius: 10px; background: #fff;
-    color: var(--ink); outline: none; box-shadow: 0 1px 2px rgba(0,0,0,.03);
-    transition: box-shadow .15s;
+  .brand { font-size: 22px; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; }
+  .btn-new {
+    border: 0; border-radius: 8px; padding: 6px 10px;
+    background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: background .15s, transform .1s;
   }
-  .side input:focus { box-shadow: 0 0 0 2px rgba(255,105,0,.22); }
-  .search-wrap { position: relative; margin-bottom: 8px; }
-  .search-wrap input { padding-left: 34px; }
+  .btn-new:hover { background: var(--accent-deep); }
+  .btn-new:active { transform: scale(.97); }
+
+  .search-wrap { position: relative; margin-bottom: 6px; }
+  .search-wrap input {
+    width: 100%; font: inherit; font-size: 13px; padding: 9px 12px 9px 32px;
+    border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    color: var(--ink); outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,105,0,.14); }
   .search-wrap::before {
-    content: "⌕"; position: absolute; left: 12px; top: 50%;
-    transform: translateY(-52%); color: var(--muted); font-size: 16px;
+    content: "⌕"; position: absolute; left: 11px; top: 50%;
+    transform: translateY(-53%); color: var(--muted); font-size: 15px; pointer-events: none;
   }
+
   .side-label {
-    font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px;
-    text-transform: uppercase; color: var(--muted); margin: 18px 0 6px;
-    padding-left: 2px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--muted);
+    margin: 14px 0 5px; padding-left: 4px;
+    display: flex; align-items: center; justify-content: space-between;
   }
+  .side-label small { font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .85; }
+
   .nav { display: flex; flex-direction: column; gap: 2px; }
   .nav a {
     display: flex; align-items: center; gap: 9px;
-    padding: 8px 10px; border-radius: 9px; font-size: 13.5px;
-    font-weight: 600; color: #45413c; transition: background .15s;
+    padding: 7.5px 10px; border-radius: 9px; font-size: 13.5px;
+    font-weight: 600; color: #45413c; transition: background .15s, color .15s;
   }
-  .nav a:hover { background: #f1eee9; }
-  .nav a.active { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06); color: var(--ink); }
+  .nav a:hover { background: var(--soft); }
+  .nav a.active {
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    color: var(--ink); font-weight: 700;
+  }
   .nav .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   .nav .count {
     margin-left: auto; font-size: 11px; font-weight: 700; color: var(--muted);
-    background: #efece7; border-radius: 999px; padding: 1px 7px; min-width: 22px;
-    text-align: center;
+    background: #efece6; border-radius: 999px; padding: 1px 7px; min-width: 24px;
+    text-align: center; font-variant-numeric: tabular-nums;
   }
   .nav a.active .count { background: rgba(255,105,0,.12); color: var(--accent-deep); }
 
   .proj-list { display: flex; flex-direction: column; gap: 1px; }
   .proj-list a {
-    display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
     border-radius: 8px; font-size: 12.5px; color: #57524b; overflow: hidden;
+    transition: background .12s;
   }
-  .proj-list a:hover { background: #f1eee9; }
-  .proj-list a.active { background: #fff; color: var(--ink); font-weight: 700; }
-  .proj-list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .proj-list .count { margin-left: auto; color: var(--muted); font-size: 11px; }
+  .proj-list a:hover { background: var(--soft); }
+  .proj-list a.active { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .proj-list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .proj-list .p-badges { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .proj-list .pk {
+    font-size: 10.5px; font-weight: 700; color: var(--accent-deep);
+    background: rgba(255,105,0,.1); border-radius: 999px; padding: 0 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .proj-list .pt { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .proj-more-btn {
+    border: 0; background: transparent; color: var(--muted); font-size: 11.5px;
+    font-weight: 600; text-align: left; padding: 6px 10px; cursor: pointer; border-radius: 8px;
+  }
+  .proj-more-btn:hover { background: var(--soft); color: var(--ink); }
 
-  .adv { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .adv { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
   .adv summary {
     cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 600;
-    padding: 4px 2px; list-style: none; user-select: none;
+    padding: 3px 4px; list-style: none; user-select: none;
   }
   .adv summary::-webkit-details-marker { display: none; }
-  .adv summary::before { content: "▸ "; color: var(--muted); }
+  .adv summary::before { content: "▸ "; }
   .adv[open] summary::before { content: "▾ "; }
   .adv .field { margin-top: 8px; }
   .adv .field span { display: block; font-size: 11px; color: var(--muted); margin: 0 0 4px 2px; }
-  .adv .chk {
-    display: flex; align-items: center; gap: 7px; margin-top: 10px;
-    font-size: 12.5px; color: #57524b;
+  .adv input[type="date"], .adv input[type="password"] {
+    width: 100%; font: inherit; font-size: 12.5px; padding: 7px 10px;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); outline: none;
   }
-  .adv .chk input { width: auto; box-shadow: none; }
+  .adv .chk { display: flex; align-items: center; gap: 7px; margin-top: 9px; font-size: 12px; color: #57524b; }
   .adv .clear {
-    width: 100%; margin-top: 10px; padding: 8px; border: 0; border-radius: 9px;
-    background: #efece7; color: #57524b; font: inherit; font-size: 12.5px;
-    font-weight: 600; cursor: pointer;
+    width: 100%; margin-top: 9px; padding: 7px; border: 0; border-radius: 8px;
+    background: #efece6; color: #57524b; font-size: 12px; font-weight: 600; cursor: pointer;
   }
-  .adv .clear:hover { background: #e7e2db; }
+  .adv .clear:hover { background: #e5e0d8; }
 
   .side-foot {
-    margin-top: auto; padding-top: 18px; display: flex; gap: 10px;
-    align-items: center; border-top: 1px solid var(--line);
+    margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .side-foot button {
-    flex-shrink: 0; border: 0; border-radius: 9px; padding: 8px 14px;
-    background: var(--accent); color: #fff; font: inherit; font-size: 12.5px;
-    font-weight: 700; cursor: pointer;
+  .foot-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .foot-btns button {
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px;
+    background: #fff; color: #45413c; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all .15s;
   }
-  .side-foot button:hover { background: var(--accent-deep); }
-  .side-foot .sync { font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .foot-btns button:hover { border-color: var(--accent); color: var(--accent-deep); }
+  .foot-btns button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .foot-btns button.primary:hover { background: var(--accent-deep); color: #fff; }
+  .sync-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--muted); padding: 0 2px;
+  }
 
   /* ===== 主区 ===== */
-  main { margin-left: 236px; padding: 34px 40px 90px; max-width: 1160px; }
-  .page-head { margin-bottom: 26px; }
+  main { margin-left: var(--side-w); padding: 30px 40px 90px; max-width: 1180px; }
+  .page-head { margin-bottom: 22px; }
   .eyebrow {
-    font-size: 10.5px; font-weight: 800; letter-spacing: 2.4px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 2.2px;
     text-transform: uppercase; color: var(--muted);
   }
-  h1 { font-size: 30px; font-weight: 800; letter-spacing: -.6px; margin: 4px 0 6px; }
+  h1 { font-size: 28px; font-weight: 800; letter-spacing: -.5px; margin: 4px 0 6px; }
   .page-sub { color: var(--muted); font-size: 13px; }
-  .head-row { display: flex; align-items: flex-start; gap: 20px; }
-  .head-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .head-row { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .head-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
   .ghost-btn {
     border: 1px solid var(--line); background: #fff; border-radius: 999px;
-    padding: 7px 15px; font: inherit; font-size: 12.5px; font-weight: 600;
-    color: #57524b; cursor: pointer; white-space: nowrap;
+    padding: 7px 14px; font-size: 12.5px; font-weight: 600;
+    color: #57524b; cursor: pointer; white-space: nowrap; transition: all .15s;
   }
-  .ghost-btn:hover { border-color: #d8d2ca; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  .ghost-btn:hover { border-color: #cfc8be; box-shadow: 0 2px 6px rgba(0,0,0,.05); color: var(--ink); }
+  .ghost-btn.danger:hover { border-color: var(--danger); color: var(--danger); background: #fff5f5; }
+  .primary-btn {
+    border: 0; border-radius: 9px; padding: 8px 16px; background: var(--accent);
+    color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .primary-btn:hover { background: var(--accent-deep); }
   .back {
     display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px;
-    font-weight: 600; color: var(--accent-deep); margin-bottom: 18px; cursor: pointer;
+    font-weight: 600; color: var(--accent-deep); margin-bottom: 14px; cursor: pointer;
   }
   .back:hover { text-decoration: underline; }
 
-  /* 统计条 */
-  .stats {
-    display: flex; flex-wrap: wrap; gap: 10px 30px; align-items: baseline;
-    padding: 16px 20px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 14px; margin-bottom: 26px;
+  /* 4宫格知识KPI */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 22px;
   }
-  .stat { display: flex; align-items: baseline; gap: 8px; }
-  .stat .num { font-size: 22px; font-weight: 800; line-height: 1.1; }
-  .stat .label { font-size: 11px; color: var(--muted); letter-spacing: .5px; }
-
-  /* 类型入口 */
-  .type-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px; margin-bottom: 34px;
-  }
-  .type-card {
+  .kpi-card {
     position: relative; background: var(--card); border: 1px solid var(--line);
-    border-radius: 14px; padding: 16px 18px; overflow: hidden;
+    border-radius: 14px; padding: 15px 17px; overflow: hidden;
     transition: box-shadow .18s, transform .18s, border-color .18s;
   }
-  .type-card:hover {
-    box-shadow: 0 8px 22px rgba(0,0,0,.07); transform: translateY(-2px);
-    border-color: transparent;
+  .kpi-card:hover {
+    box-shadow: 0 8px 22px rgba(0,0,0,.06); transform: translateY(-2px); border-color: transparent;
   }
-  .type-card::before {
-    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  .kpi-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px;
     background: var(--tc, var(--accent));
   }
-  .type-card .tname { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-  .type-card .tcount { font-size: 30px; font-weight: 800; line-height: 1.15; margin-top: 6px; }
-  .type-card .tlast {
-    font-size: 11.5px; color: var(--muted); margin-top: 4px;
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; }
+  .kpi-name { font-size: 13px; font-weight: 700; color: #45413c; display: flex; align-items: center; gap: 7px; }
+  .kpi-num { font-size: 28px; font-weight: 800; line-height: 1.15; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi-last {
+    font-size: 11.5px; color: var(--muted); margin-top: 5px;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
 
-  h2.section {
-    font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
-    color: var(--muted); margin: 34px 0 14px;
+  /* 14天活跃节奏条 */
+  .pulse-box {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 20px; margin-bottom: 24px;
   }
+  .pulse-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; gap: 10px; flex-wrap: wrap;
+  }
+  .pulse-title { font-size: 12.5px; font-weight: 700; color: #45413c; }
+  .pulse-legend { display: flex; align-items: center; gap: 14px; font-size: 11.5px; color: var(--muted); }
+  .pulse-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .pulse-legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+  .pulse-bars {
+    display: grid; grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 8px; align-items: end; height: 74px;
+  }
+  .pbar-col {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    height: 100%; justify-content: flex-end; cursor: pointer;
+  }
+  .pbar-stack {
+    width: 100%; max-width: 28px; border-radius: 5px; overflow: hidden;
+    background: #f1eee8; display: flex; flex-direction: column; justify-content: flex-end;
+    transition: transform .15s, box-shadow .15s; min-height: 6px;
+  }
+  .pbar-col:hover .pbar-stack { transform: translateY(-2px); box-shadow: 0 3px 10px rgba(0,0,0,.08); }
+  .pbar-col.active .pbar-stack { box-shadow: 0 0 0 2px var(--accent); }
+  .pbar-ctx { background: #cbd5e1; width: 100%; }
+  .pbar-kn { background: var(--accent); width: 100%; }
+  .pbar-lbl { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Section 标题 & 过滤胶囊 */
   .section-head {
-    display: flex; align-items: baseline; gap: 12px; margin: 34px 0 14px;
+    display: flex; align-items: center; gap: 12px; margin: 28px 0 13px; flex-wrap: wrap;
   }
-  .section-head h2 { margin: 0; }
-  .section-head .more-link {
-    margin-left: auto; font-size: 12px; font-weight: 600; color: var(--accent-deep);
+  .section-head h2 {
+    font-size: 13px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase;
+    color: var(--muted); margin: 0;
   }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fpill {
+    border: 1px solid var(--line); background: #fff; border-radius: 999px;
+    padding: 4px 12px; font-size: 12px; font-weight: 600; color: #57524b; cursor: pointer;
+    transition: all .15s;
+  }
+  .fpill:hover { border-color: #cfc8be; }
+  .fpill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .section-head .more-link { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--accent-deep); }
   .section-head .more-link:hover { text-decoration: underline; }
 
-  /* 卡片 */
-  .list { display: flex; flex-direction: column; gap: 11px; }
+  /* 生效规则 */
+  .rule-box {
+    background: linear-gradient(135deg, rgba(255,105,0,.055), rgba(255,105,0,.02));
+    border: 1px solid rgba(255,105,0,.22); border-radius: 14px;
+    padding: 15px 18px; margin-bottom: 24px;
+  }
+  .rule-box .rt {
+    font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--accent-deep); margin-bottom: 10px;
+  }
+  .rule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 9px; }
+  .rule-item {
+    background: #fff; border: 1px solid rgba(255,105,0,.12); border-radius: 10px;
+    padding: 10px 13px; cursor: pointer; transition: box-shadow .15s;
+  }
+  .rule-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,.05); }
+  .rule-item-top { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+  .rt-flag {
+    flex-shrink: 0; padding: 1px 7px; border-radius: 5px; background: var(--accent);
+    color: #fff; font-size: 10px; font-weight: 700;
+  }
+  .rt-title { font-weight: 700; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rt-body {
+    color: var(--muted); font-size: 12px; line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* 知识卡片 */
+  .list { display: flex; flex-direction: column; gap: 10px; }
   .mcard {
     position: relative; background: var(--card); border: 1px solid var(--line);
-    border-radius: 13px; padding: 16px 20px 14px 22px;
+    border-radius: 13px; padding: 15px 19px 13px 21px;
     cursor: pointer; transition: box-shadow .18s, border-color .18s;
   }
   .mcard::before {
-    content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px;
-    border-radius: 0 3px 3px 0;
+    content: ""; position: absolute; left: 0; top: 13px; bottom: 13px; width: 3.5px;
+    border-radius: 0 3px 3px 0; background: var(--context);
   }
-  .mcard:hover { box-shadow: 0 6px 18px rgba(0,0,0,.06); border-color: #ddd6cd; }
+  .mcard.k-decision::before { background: var(--decision); }
+  .mcard.k-lesson::before { background: var(--lesson); }
+  .mcard.k-convention::before { background: var(--convention); }
+  .mcard.k-archive::before { background: var(--archive); }
+  .mcard.k-architecture::before { background: var(--architecture); }
+  .mcard:hover { box-shadow: 0 6px 18px rgba(0,0,0,.055); border-color: #d8d1c7; }
   .mcard:hover .more { color: var(--accent); }
-  .mem-head { display: flex; align-items: baseline; gap: 10px; }
+
+  .mem-head { display: flex; align-items: center; gap: 9px; }
   .mem-head h3 {
-    font-size: 15.5px; font-weight: 700; line-height: 1.45; margin: 0;
-    flex: 1; min-width: 0;
+    font-size: 15px; font-weight: 700; line-height: 1.4; margin: 0; flex: 1; min-width: 0;
   }
-  .mem-head .time { flex-shrink: 0; font-size: 11.5px; color: var(--muted); }
+  .mem-head .time { flex-shrink: 0; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .pill {
-    flex-shrink: 0; padding: 2px 9px; border-radius: 6px;
-    font-size: 10.5px; font-weight: 700; letter-spacing: .3px;
+    flex-shrink: 0; padding: 2px 8px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .2px;
   }
   .p-decision { background: rgba(59,91,219,.1); color: #3550c4; }
   .p-lesson { background: rgba(217,119,6,.11); color: #b96705; }
   .p-convention { background: rgba(15,157,112,.11); color: #0b8a61; }
   .p-context { background: rgba(100,116,139,.11); color: #55657c; }
   .p-archive { background: rgba(154,123,95,.13); color: #85684e; }
-  .mcard::before { background: var(--context); }
-  .mcard.k-decision::before { background: var(--decision); }
-  .mcard.k-lesson::before { background: var(--lesson); }
-  .mcard.k-convention::before { background: var(--convention); }
-  .mcard.k-archive::before { background: var(--archive); }
+  .p-architecture { background: rgba(124,58,237,.11); color: #6d28d9; }
+
   .mcard .prev {
-    color: #6f6a63; font-size: 13px; line-height: 1.6; margin: 7px 0 0;
+    color: #5c5750; font-size: 13px; line-height: 1.6; margin: 7px 0 0;
     white-space: pre-wrap; word-break: break-word;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-    overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
   }
   .mcard .prev.l4 { -webkit-line-clamp: 4; }
-  .mcard .prev.l6 { -webkit-line-clamp: 6; }
   .mem-foot {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
     margin-top: 10px; font-size: 11.5px; color: var(--muted);
   }
   .tag-agent {
-    padding: 1px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
-    letter-spacing: .4px; text-transform: uppercase;
+    padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
     background: rgba(255,105,0,.1); color: var(--accent-deep);
   }
-  .mem-foot .proj { font-weight: 600; color: #57524b; }
+  .mem-foot .proj {
+    font-weight: 600; color: #45413c; background: var(--soft);
+    padding: 1px 8px; border-radius: 6px;
+  }
   .mem-foot .rule-tag {
-    padding: 1px 8px; border-radius: 5px; background: rgba(255,105,0,.1);
+    padding: 1px 7px; border-radius: 5px; background: rgba(255,105,0,.12);
     color: var(--accent-deep); font-weight: 700;
   }
-  .mem-foot .more { margin-left: auto; font-weight: 600; color: #8a857e; }
-  mark { background: #ffe3ae; color: inherit; border-radius: 3px; padding: 0 1px; }
+  .mem-foot .more { margin-left: auto; font-weight: 600; color: var(--muted); }
+  mark { background: #ffe3ae; color: inherit; border-radius: 3px; padding: 0 2px; }
 
-  /* 流水折叠 */
-  .flow-toggle {
-    font-size: 12px; font-weight: 600; color: #6f6a63; cursor: pointer;
-    padding: 8px 2px 4px; user-select: none;
+  /* 活跃项目卡片墙 */
+  .proj-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 11px; margin-bottom: 14px;
   }
-  .flow-toggle:hover { color: var(--accent-deep); }
-  .flow-wrap { display: none; flex-direction: column; gap: 6px; margin-top: 6px; }
-  .flow-wrap.show { display: flex; }
-  .ctx-row {
-    display: flex; align-items: baseline; gap: 12px; padding: 9px 20px 9px 22px;
-    background: #fbfaf8; border: 1px solid var(--line); border-radius: 10px;
-    font-size: 12.5px; cursor: pointer;
+  .pcard {
+    background: var(--card); border: 1px solid var(--line); border-radius: 13px;
+    padding: 14px 16px; cursor: pointer; transition: all .18s;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .ctx-row:hover { background: #fff; border-color: #ddd6cd; }
-  .ctx-row .ct {
-    flex-shrink: 0; color: var(--muted); font-size: 10.5px; width: 118px;
-    white-space: nowrap; font-variant-numeric: tabular-nums;
-  }
-  .ctx-row .cp {
-    flex-shrink: 0; color: #57524b; font-weight: 700; max-width: 130px;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .ctx-row .cii { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ctx-row .ca { flex-shrink: 0; font-size: 10.5px; color: var(--muted); }
-
-  /* 日期分组 */
-  .day { margin-bottom: 30px; }
-  .day-head {
-    display: flex; align-items: baseline; gap: 12px; margin: 26px 0 12px;
-    padding-bottom: 8px; border-bottom: 1px solid var(--line);
-  }
-  .day-date { font-size: 15px; font-weight: 800; }
-  .day-week { font-size: 12px; color: var(--muted); }
-  .day-count { margin-left: auto; font-size: 11.5px; color: var(--muted); }
-  .day-cats { display: flex; gap: 6px; }
-
-  /* 项目分组 */
-  .group { margin-bottom: 34px; }
-  .group-head {
-    display: flex; align-items: center; gap: 12px; margin: 0 0 12px;
-  }
-  .group-name { font-size: 18px; font-weight: 800; }
-  .group-count { font-size: 11.5px; color: var(--muted); }
-  .group-link { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--accent-deep); }
-  .group-link:hover { text-decoration: underline; }
-
-  /* 教训编号排版 */
-  .lesson-list { display: flex; flex-direction: column; gap: 11px; }
-  .lesson-item {
-    display: flex; gap: 16px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 13px; padding: 16px 20px; cursor: pointer;
-    transition: box-shadow .18s, border-color .18s;
-  }
-  .lesson-item:hover { box-shadow: 0 6px 18px rgba(0,0,0,.06); border-color: #ddd6cd; }
-  .lesson-no {
-    flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px;
-    background: rgba(217,119,6,.1); color: #b96705;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 15px; font-weight: 800;
-  }
-  .lesson-body { flex: 1; min-width: 0; }
-  .lesson-body h3 { font-size: 15.5px; font-weight: 700; margin: 0; line-height: 1.45; }
-  .lesson-body .prev {
-    color: #6f6a63; font-size: 13px; margin: 6px 0 0; white-space: pre-wrap;
-    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .lesson-body .mem-foot { margin-top: 9px; }
-
-  /* 约定 / 规则 */
-  .rule-box {
-    background: rgba(255,105,0,.045); border: 1px solid rgba(255,105,0,.22);
-    border-radius: 14px; padding: 16px 20px; margin-bottom: 26px;
-  }
-  .rule-box .rt {
-    font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase;
-    color: var(--accent-deep); margin-bottom: 10px;
-  }
-  .rule-item {
-    display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap;
-    background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;
-    cursor: pointer;
-  }
-  .rule-item:hover { box-shadow: 0 3px 10px rgba(0,0,0,.05); }
-  .rule-item .rt-flag {
-    flex-shrink: 0; padding: 1px 8px; border-radius: 5px; background: var(--accent);
-    color: #fff; font-size: 10.5px; font-weight: 700;
-  }
-  .rule-item .rt-title { font-weight: 700; font-size: 13.5px; }
-  .rule-item .rt-body {
-    color: var(--muted); font-size: 12.5px; flex: 1 1 100%; margin-left: 0;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  .pcard:hover { box-shadow: 0 6px 18px rgba(0,0,0,.06); border-color: #d6cfc5; transform: translateY(-1px); }
+  .pcard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pcard-name { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pcard-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+  .pcard-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pcard-pills .mini {
+    font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 5px;
+    background: var(--soft); color: #57524b;
   }
 
-  /* 归档阅读卡 */
-  .digest {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 24px 28px; margin-bottom: 14px; cursor: pointer;
-    transition: box-shadow .18s, border-color .18s;
-  }
-  .digest:hover { box-shadow: 0 8px 24px rgba(0,0,0,.07); border-color: #ddd6cd; }
-  .digest .dname { font-size: 18px; font-weight: 800; letter-spacing: -.2px; }
-  .digest .dmeta { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
-  .digest .dbody {
-    margin: 14px 0 0; font-size: 14px; line-height: 1.8; color: #4a4640;
-    white-space: pre-wrap; word-break: break-word;
-    display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .digest .dmore { margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--accent-deep); }
-
-  /* 详情页 */
-  .detail-wrap { max-width: var(--read); }
-  .detail-head .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .detail-head h1 {
-    font-size: 26px; line-height: 1.4; margin: 12px 0 10px; letter-spacing: -.3px;
-  }
-  .detail-meta {
-    display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px;
-    color: var(--muted); padding-bottom: 18px; border-bottom: 1px solid var(--line);
-  }
-  .detail-meta b { color: #45413c; font-weight: 600; }
-  .detail-body {
-    margin: 22px 0 0; font-size: 15.5px; line-height: 1.95; color: #2c2a27;
-    white-space: pre-wrap; word-break: break-word;
-  }
-  .detail-tags { margin-top: 24px; display: flex; gap: 7px; flex-wrap: wrap; }
-  .dtag {
-    font-size: 11.5px; padding: 2px 10px; border-radius: 999px;
-    background: #efece7; color: #57524b;
-  }
-  .detail-actions { display: flex; gap: 10px; margin-top: 26px; }
-  .primary-btn {
-    border: 0; border-radius: 10px; padding: 10px 20px; background: var(--accent);
-    color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-  }
-  .primary-btn:hover { background: var(--accent-deep); }
-  .related { margin-top: 46px; padding-top: 6px; border-top: 1px solid var(--line); }
-  .related h2 { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 18px 0 12px; }
-  .rel-item {
-    display: flex; align-items: baseline; gap: 10px; padding: 10px 0;
-    border-bottom: 1px solid var(--line); cursor: pointer; font-size: 13.5px;
-  }
-  .rel-item:hover { color: var(--accent-deep); }
-  .rel-item .rel-time { flex-shrink: 0; font-size: 11px; color: var(--muted); }
-  .rel-item .rel-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-  /* 回顾页：周 / 项目视角 */
+  /* 分段 Tab */
   .seg {
-    display: flex; gap: 4px; background: #fff; border: 1px solid var(--line);
+    display: inline-flex; gap: 4px; background: #fff; border: 1px solid var(--line);
     border-radius: 999px; padding: 4px;
   }
   .seg button {
     border: 0; background: transparent; border-radius: 999px;
-    padding: 6px 16px; font: inherit; font-size: 12.5px; font-weight: 600;
-    color: var(--muted); cursor: pointer; white-space: nowrap;
+    padding: 6px 15px; font-size: 12.5px; font-weight: 600;
+    color: var(--muted); cursor: pointer; white-space: nowrap; transition: all .15s;
   }
   .seg button.active { background: var(--accent); color: #fff; }
-  .week { margin-bottom: 34px; }
-  .week-head {
-    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
-    padding-bottom: 9px; border-bottom: 1px solid var(--line); margin-bottom: 12px;
-  }
-  .week-title { font-size: 17px; font-weight: 800; }
-  .week-range { font-size: 12px; color: var(--muted); }
-  .week-count { margin-left: auto; font-size: 11.5px; color: var(--muted); }
-  .key-row {
-    display: flex; align-items: baseline; gap: 10px; padding: 9px 2px;
-    border-bottom: 1px solid var(--line); font-size: 13.5px; cursor: pointer;
-  }
-  .key-row:last-child { border-bottom: 0; }
-  .key-row:hover { color: var(--accent-deep); }
-  .key-row .kt {
-    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; font-weight: 600;
-  }
-  .key-row .kp, .key-row .kd { flex-shrink: 0; font-size: 11px; color: var(--muted); }
-  .flow-note { font-size: 11.5px; color: var(--muted); padding: 8px 2px 0; }
-  .group-sub { font-size: 12px; color: var(--muted); }
 
-  /* 详情页：版本历史 / 来源会话 */
-  .block { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }
-  .block-head {
-    display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px;
+  /* 改动流水：按天+按项目折叠 */
+  .day-acc {
+    background: var(--card); border: 1px solid var(--line); border-radius: 13px;
+    margin-bottom: 12px; overflow: hidden;
   }
-  .block-head h2 {
-    font-size: 12px; font-weight: 800; letter-spacing: 2px;
-    text-transform: uppercase; color: var(--muted); margin: 0;
+  .day-acc summary {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 13px 18px; cursor: pointer; list-style: none; user-select: none;
+    background: #fcfbf9; border-bottom: 1px solid transparent;
   }
-  .block-head .n { font-size: 11.5px; color: var(--muted); }
-  .block-note { font-size: 11.5px; color: var(--muted); margin: 2px 0 12px; }
-  .ver-row {
-    display: flex; align-items: baseline; gap: 10px; padding: 9px 2px;
-    border-bottom: 1px solid var(--line); font-size: 13px; cursor: pointer;
+  .day-acc[open] summary { border-bottom-color: var(--line); }
+  .day-acc summary::-webkit-details-marker { display: none; }
+  .day-acc .d-title { font-size: 14.5px; font-weight: 800; }
+  .day-acc .d-cnt { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .day-acc .d-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .day-acc .d-chip {
+    font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+    background: var(--soft); color: #57524b;
   }
-  .ver-row:hover { color: var(--accent-deep); }
-  .ver-no {
-    flex-shrink: 0; width: 30px; font-size: 10.5px; font-weight: 800;
-    color: var(--muted); letter-spacing: .5px;
+  .day-acc-body { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .ctx-proj-group { border-left: 2px solid var(--line); padding-left: 12px; }
+  .ctx-proj-head {
+    font-size: 12px; font-weight: 800; color: #45413c; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
   }
-  .ver-row.cur .ver-no, .ver-row.cur .ver-state { color: var(--accent-deep); }
-  .ver-row .vt {
-    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap; font-weight: 600;
+  .ctx-row {
+    display: flex; align-items: baseline; gap: 10px; padding: 7px 12px;
+    background: #fbfaf8; border: 1px solid var(--line); border-radius: 9px;
+    font-size: 12.5px; cursor: pointer; margin-bottom: 5px;
   }
-  .ver-row .vt2 { flex-shrink: 0; font-size: 11px; color: var(--muted); }
-  .batch-item {
-    display: flex; align-items: baseline; gap: 10px; padding: 8px 12px;
-    border-radius: 9px; font-size: 13px; cursor: pointer;
-  }
-  .batch-item:hover { background: #fbfaf8; }
-  .batch-item.cur { background: rgba(255,105,0,.06); cursor: default; }
-  .batch-item .bt {
-    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .batch-item.cur .bt { font-weight: 700; }
-  .batch-item .btime { flex-shrink: 0; font-size: 10.5px; color: var(--muted); }
-  .batch-empty { font-size: 12.5px; color: var(--muted); }
+  .ctx-row:hover { background: #fff; border-color: #d6cfc5; }
+  .ctx-row .ct { flex-shrink: 0; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .ctx-row .cii { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctx-row .ca { flex-shrink: 0; font-size: 10.5px; color: var(--muted); }
 
+  /* 教训编号卡片 */
+  .lesson-list { display: flex; flex-direction: column; gap: 10px; }
+  .lesson-item {
+    display: flex; gap: 15px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 13px; padding: 15px 19px; cursor: pointer; transition: all .18s;
+  }
+  .lesson-item:hover { box-shadow: 0 6px 18px rgba(0,0,0,.055); border-color: #d8d1c7; }
+  .lesson-no {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px;
+    background: rgba(217,119,6,.11); color: #b96705;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800;
+  }
+  .lesson-body { flex: 1; min-width: 0; }
+  .lesson-body h3 { font-size: 15px; font-weight: 700; margin: 0; line-height: 1.4; }
+  .lesson-body .prev {
+    color: #5c5750; font-size: 13px; margin: 6px 0 0; white-space: pre-wrap;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* 详情阅读页 & Markdown 排版 */
+  .detail-wrap { max-width: var(--read); }
+  .detail-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 28px 32px; box-shadow: 0 2px 10px rgba(0,0,0,.025);
+  }
+  .detail-head .pills { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .detail-head h1 { font-size: 24px; line-height: 1.38; margin: 12px 0 10px; letter-spacing: -.3px; }
+  .detail-meta {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px;
+    color: var(--muted); padding-bottom: 16px; border-bottom: 1px solid var(--line);
+  }
+  .detail-meta b { color: #45413c; font-weight: 600; }
+
+  .md-body { margin-top: 20px; font-size: 15px; line-height: 1.85; color: #2a2825; word-break: break-word; }
+  .md-body h1, .md-body h2, .md-body h3, .md-body h4 {
+    margin: 22px 0 8px; font-weight: 800; line-height: 1.35; color: var(--ink);
+  }
+  .md-body h1 { font-size: 20px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .md-body h2 { font-size: 17.5px; }
+  .md-body h3 { font-size: 15.5px; }
+  .md-body p { margin: 8px 0; }
+  .md-body ul, .md-body ol { margin: 8px 0; padding-left: 22px; }
+  .md-body li { margin: 4px 0; }
+  .md-body blockquote {
+    margin: 12px 0; padding: 8px 14px; border-left: 3px solid var(--accent);
+    background: #faf8f4; color: #57524b; border-radius: 0 8px 8px 0;
+  }
+  .md-body code {
+    font: 12.5px/1.4 Consolas, "JetBrains Mono", monospace;
+    background: #f3f0ea; color: #c2410c; padding: 1px 6px; border-radius: 5px;
+  }
+  .md-body pre {
+    margin: 12px 0; padding: 14px 16px; background: #1e1d1b; color: #f3f1ec;
+    border-radius: 10px; overflow-x: auto; font: 12.5px/1.6 Consolas, "JetBrains Mono", monospace;
+  }
+  .md-body pre code { background: transparent; color: inherit; padding: 0; }
+  .md-body hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+
+  .detail-tags { margin-top: 20px; display: flex; gap: 7px; flex-wrap: wrap; }
+  .dtag { font-size: 11.5px; padding: 2px 10px; border-radius: 999px; background: var(--soft); color: #57524b; }
+  .detail-actions {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .block { margin-top: 26px; }
+  .block-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .block-head h2 { font-size: 12px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .rel-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 7px; cursor: pointer; font-size: 13px;
+  }
+  .rel-item:hover { border-color: #d6cfc5; color: var(--accent-deep); }
+  .rel-item .rel-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .rel-item .rel-time { flex-shrink: 0; font-size: 11px; color: var(--muted); }
+
+  /* 弹窗（新增/编辑） */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(28,27,25,.42); backdrop-filter: blur(2px);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 100%; max-width: 580px; background: #fff; border-radius: 16px;
+    padding: 24px 26px; box-shadow: 0 20px 50px rgba(0,0,0,.18);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h2 { margin: 0 0 16px; font-size: 18px; font-weight: 800; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-field { margin-bottom: 12px; }
+  .form-field label { display: block; font-size: 12px; font-weight: 700; color: #45413c; margin-bottom: 5px; }
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%; font: inherit; font-size: 13.5px; padding: 9px 12px;
+    border: 1px solid var(--line); border-radius: 9px; background: #fbfaf8; color: var(--ink); outline: none;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+    background: #fff; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,105,0,.12);
+  }
+  .form-field textarea { min-height: 160px; resize: vertical; line-height: 1.6; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 
   .empty {
-    background: var(--card); border: 1px dashed #dcd6ce; border-radius: 16px;
-    padding: 52px 30px; text-align: center; color: var(--muted);
+    background: var(--card); border: 1px dashed #d8d1c7; border-radius: 16px;
+    padding: 46px 28px; text-align: center; color: var(--muted);
   }
   .empty .etitle { font-size: 16px; font-weight: 700; color: #45413c; margin-bottom: 6px; }
-  .empty .mascot {
-    width: 92px; height: 92px; display: block; margin: 0 auto 16px;
-    border-radius: 20px; box-shadow: 0 6px 18px rgba(0,0,0,.06);
-  }
-  .empty .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
-  .empty .actions a, .empty .actions button {
-    border: 1px solid var(--line); background: #fff; border-radius: 999px;
-    padding: 8px 18px; font: inherit; font-size: 12.5px; font-weight: 600;
-    color: #57524b; cursor: pointer;
-  }
-  .empty .actions a:hover, .empty .actions button:hover { border-color: var(--accent); color: var(--accent-deep); }
+  .empty .mascot { width: 84px; height: 84px; display: block; margin: 0 auto 14px; border-radius: 18px; }
 
   #error {
     display: none; background: #fdeaea; color: #b3261e; border-radius: 10px;
     padding: 11px 16px; margin-bottom: 18px; font-size: 13px;
   }
   .notice {
-    font-size: 12px; color: var(--muted); background: #fbfaf8;
-    border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px;
-    margin-bottom: 18px;
+    font-size: 12.5px; color: #57524b; background: #fbfaf7;
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px;
+    margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
+  .notice a { color: var(--accent-deep); font-weight: 700; }
 
-  /* 接入指引 */
-  .guide-wrap { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 18px; }
-  .guide-wrap summary {
-    cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted);
-    list-style: none;
+  @media (max-width: 980px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  .guide-wrap summary::-webkit-details-marker { display: none; }
-  .guide-wrap summary::before { content: "▸ "; }
-  .guide-wrap[open] summary::before { content: "▾ "; }
-  .guide { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-top: 12px; }
-  .guide-sub { color: var(--muted); font-size: 12.5px; margin: 2px 0 14px; }
-  .guide-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px 26px; }
-  .step { display: flex; gap: 10px; align-items: flex-start; }
-  .step-no {
-    flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%;
-    background: rgba(255,105,0,.12); color: var(--accent);
-    font-size: 11px; font-weight: 700; margin-top: 2px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .step-name { font-size: 12.5px; font-weight: 600; }
-  .step pre {
-    margin: 5px 0 0; padding: 8px 10px; background: #f7f6f3; border-radius: 8px;
-    font: 11.5px/1.5 Consolas, monospace; color: #555; overflow-x: auto;
-    white-space: pre-wrap; word-break: break-all;
-  }
-
-  @media (max-width: 900px) {
-    .side {
-      position: static; width: 100%; height: auto; border-right: 0;
-      border-bottom: 1px solid var(--line); padding: 20px;
-    }
-    .side .nav { flex-direction: row; flex-wrap: wrap; }
-    .side .proj-list { flex-direction: row; flex-wrap: wrap; }
-    main { margin-left: 0; padding: 22px 18px 70px; }
-    h1 { font-size: 24px; }
-    .detail-head h1 { font-size: 22px; }
+  @media (max-width: 820px) {
+    .side { position: static; width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { margin-left: 0; padding: 20px 16px 70px; }
+    .form-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 
 <aside class="side">
-  <a class="brand-row" href="#/">
-    <img class="brand-mark" src="/ui/schierke-icon.png" alt="Schierke">
-    <div class="brand">Schierke</div>
-  </a>
+  <div class="brand-bar">
+    <a class="brand-row" href="#/">
+      <img class="brand-mark" src="/ui/schierke-icon.png" alt="Schierke">
+      <div class="brand">Schierke</div>
+    </a>
+    <button class="btn-new" id="openNewBtn">+ 记一条</button>
+  </div>
 
   <form class="search-wrap" id="searchForm">
-    <input type="text" id="q" placeholder="搜索标题或内容…（/）" autocomplete="off">
+    <input type="text" id="q" placeholder="搜索全库记忆…（/）" autocomplete="off">
   </form>
 
-  <div class="side-label">查看</div>
+  <div class="side-label">知识库 <small id="side-kn-total"></small></div>
   <nav class="nav" id="navMain">
-    <a href="#/" data-view="home" class="active"><span class="dot" style="background:#ff6900"></span>总览<span class="count" id="c-all">0</span></a>
+    <a href="#/" data-view="home" class="active"><span class="dot" style="background:#ff6900"></span>工作台总览<span class="count" id="c-kn">0</span></a>
     <a href="#/type/decision" data-view="decision"><span class="dot" style="background:var(--decision)"></span>决策<span class="count" id="c-decision">0</span></a>
     <a href="#/type/lesson" data-view="lesson"><span class="dot" style="background:var(--lesson)"></span>教训<span class="count" id="c-lesson">0</span></a>
     <a href="#/type/convention" data-view="convention"><span class="dot" style="background:var(--convention)"></span>约定<span class="count" id="c-convention">0</span></a>
-    <a href="#/type/context" data-view="context"><span class="dot" style="background:var(--context)"></span>改动流水<span class="count" id="c-context">0</span></a>
     <a href="#/type/archive" data-view="archive"><span class="dot" style="background:var(--archive)"></span>归档总结<span class="count" id="c-archive">0</span></a>
   </nav>
 
-  <div class="side-label">项目</div>
+  <div class="side-label">项目空间 <small id="side-proj-total"></small></div>
   <div class="proj-list" id="projList"></div>
 
+  <div class="side-label">机器日志</div>
+  <nav class="nav" id="navLog">
+    <a href="#/type/context" data-view="context"><span class="dot" style="background:var(--context)"></span>改动流水<span class="count" id="c-context">0</span></a>
+  </nav>
+
   <details class="adv" id="adv">
-    <summary>高级筛选</summary>
+    <summary>高级筛选与令牌</summary>
     <div class="field">
       <span>只看某一天</span>
       <input type="date" id="date">
@@ -584,45 +595,111 @@
   </details>
 
   <div class="side-foot">
-    <button id="reload">刷新</button>
-    <button id="exportBtn">导出</button>
-    <button id="importBtn">导入</button>
+    <div class="foot-btns">
+      <button class="primary" id="reload">刷新</button>
+      <button id="exportBtn">导出</button>
+      <button id="importBtn">导入</button>
+    </div>
     <input type="file" id="importFile" accept=".json,application/json" hidden>
-    <span class="sync" id="sync">加载中…</span>
+    <div class="sync-bar">
+      <span id="sync">加载中…</span>
+      <span id="totalBadge"></span>
+    </div>
   </div>
 </aside>
 
 <main id="main">
   <div id="error"></div>
-  <div id="view"><div class="empty">正在加载记忆…</div></div>
+  <div id="view"><div class="empty">正在加载全库知识工作台…</div></div>
 </main>
 
+<!-- 新增 / 编辑记忆弹窗 -->
+<div class="modal-mask" id="memModal">
+  <div class="modal">
+    <h2 id="modalTitle">新增一条记忆</h2>
+    <form id="memForm">
+      <input type="hidden" id="fId">
+      <div class="form-row">
+        <div class="form-field">
+          <label>所属项目</label>
+          <input type="text" id="fProject" list="projDatalist" placeholder="例如：YiBangBang" required>
+          <datalist id="projDatalist"></datalist>
+        </div>
+        <div class="form-field">
+          <label>分类</label>
+          <select id="fCategory">
+            <option value="decision">决策（decision）</option>
+            <option value="lesson">教训（lesson）</option>
+            <option value="convention">约定（convention）</option>
+            <option value="archive">归档总结（archive）</option>
+            <option value="context">改动流水（context）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>标题</label>
+        <input type="text" id="fTitle" placeholder="一句话概括核心结论或问题" maxlength="200" required>
+      </div>
+      <div class="form-field">
+        <label>正文（支持 Markdown：标题、列表、加粗、代码块）</label>
+        <textarea id="fContent" placeholder="记录背景、决策原因、排查过程或规范细节…" required></textarea>
+      </div>
+      <div class="form-field">
+        <label>标签（逗号分隔，填 rule 可设为置顶规则）</label>
+        <input type="text" id="fTags" placeholder="例如：rule, architecture, mysql">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="ghost-btn" id="closeModalBtn">取消</button>
+        <button type="submit" class="primary-btn" id="submitModalBtn">保存记忆</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
-const CAT = ["decision", "lesson", "convention", "context", "archive"];
-const CN = { decision: "决策", lesson: "教训", convention: "约定",
-             context: "上下文", archive: "归档" };
-const DESC = {
-  decision: "做过什么选择、为什么这么选——可回查的结论",
-  lesson: "踩过的坑与排障思路，避免重复犯错",
-  convention: "项目规范、接口约定与协作方式",
-  context: "每次改动的流水记录，量最大、价值密度最低",
-  archive: "AI 整理过的周期总结，适合从头读一遍",
+const KN_CATS = ["decision", "lesson", "convention", "archive"];
+const ALL_CATS = ["decision", "lesson", "convention", "archive", "architecture", "context"];
+const CN = {
+  decision: "决策", lesson: "教训", convention: "约定",
+  archive: "归档总结", architecture: "架构", context: "改动流水",
 };
-const VAR = { decision: "#3b5bdb", lesson: "#d97706", convention: "#0f9d70",
-              context: "#64748b", archive: "#9a7b5f" };
+const DESC = {
+  decision: "做过什么关键选择、为什么这么选——可回查的架构与业务结论",
+  lesson: "踩过的坑与排障思路，避免后续重复犯错",
+  convention: "项目规范、接口约定与团队协作规则",
+  archive: "按日/按周期提炼的总结文档，适合快速通读回顾",
+  architecture: "历史架构设计记录",
+  context: "Agent 自动上报的代码改动与会话流水（已按日期与项目折叠降噪）",
+};
+const VAR = {
+  decision: "#3b5bdb", lesson: "#d97706", convention: "#0f9d70",
+  archive: "#9a7b5f", architecture: "#7c3aed", context: "#64748b",
+};
 const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const SIDE_PROJ_COLLAPSE_LIMIT = 10;
 
 const $ = (id) => document.getElementById(id);
-const esc = (s) => (s || "").replace(/[&<>"]/g,
+const esc = (s) => String(s || "").replace(/[&<>"]/g,
   (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const catLabel = (c) => CN[c] || c;
+const catColor = (c) => VAR[c] || "#64748b";
+const catClass = (c) => ALL_CATS.includes(c) ? c : "context";
 
 let S = {
-  base: [], results: [], q: "", cache: {}, ctxLimit: 150, countOverride: {},
-  allCache: null, reviewLens: "week",
-  date: "", includeArchived: false, sort: "desc", token: "",
+  overview: null,
+  cache: {},
+  q: "",
+  results: [],
+  homeCat: "all",
+  projTab: "knowledge", // knowledge | context | all
+  showAllProjs: false,
+  date: "",
+  includeArchived: false,
+  sort: "desc",
+  current: null,
 };
 
-/* ---------- 时间 ---------- */
+/* ---------- 时间格式化 ---------- */
 const pad = (n) => String(n).padStart(2, "0");
 const localDate = (iso) => {
   if (!iso) return "";
@@ -634,6 +711,11 @@ function fmtTime(iso) {
   const d = new Date(iso);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+function fmtShortDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 function fmtHM(iso) {
   if (!iso) return "";
   const d = new Date(iso);
@@ -641,48 +723,99 @@ function fmtHM(iso) {
 }
 function fmtDayLabel(day) {
   const d = new Date(day + "T00:00:00");
-  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${WEEK[d.getDay()]}`;
+  const today = localDate(new Date().toISOString());
+  const prefix = day === today ? "今天 · " : "";
+  return `${prefix}${day} ${WEEK[d.getDay()]}`;
 }
 
-/* ---------- 请求 ---------- */
-function headers() {
+/* ---------- 轻量 Markdown 渲染（安全转义优先） ---------- */
+function renderMarkdown(raw) {
+  const text = String(raw || "");
+  const codeBlocks = [];
+  let safe = text.replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push(`<pre><code>${esc(code.replace(/\n$/, ""))}</code></pre>`);
+    return `\u0000CODEBLOCK_${idx}\u0000`;
+  });
+  safe = esc(safe);
+  // 行内代码
+  safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+  // 粗体
+  safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+
+  const lines = safe.split("\n");
+  const out = [];
+  let inUl = false, inOl = false;
+  const closeLists = () => {
+    if (inUl) { out.push("</ul>"); inUl = false; }
+    if (inOl) { out.push("</ol>"); inOl = false; }
+  };
+
+  for (const line of lines) {
+    if (/^\u0000CODEBLOCK_(\d+)\u0000$/.test(line.trim())) {
+      closeLists();
+      const idx = Number(line.trim().match(/\d+/)[0]);
+      out.push(codeBlocks[idx]);
+      continue;
+    }
+    if (/^---+$/.test(line.trim())) { closeLists(); out.push("<hr>"); continue; }
+    const h = line.match(/^(#{1,4})\s+(.+)$/);
+    if (h) { closeLists(); out.push(`<h${h[1].length}>${h[2]}</h${h[1].length}>`); continue; }
+    const bq = line.match(/^&gt;\s?(.*)$/);
+    if (bq) { closeLists(); out.push(`<blockquote>${bq[1]}</blockquote>`); continue; }
+    const ul = line.match(/^\s*[-*•]\s+(.+)$/);
+    if (ul) {
+      if (inOl) { out.push("</ol>"); inOl = false; }
+      if (!inUl) { out.push("<ul>"); inUl = true; }
+      out.push(`<li>${ul[1]}</li>`);
+      continue;
+    }
+    const ol = line.match(/^\s*\d+\.\s+(.+)$/);
+    if (ol) {
+      if (inUl) { out.push("</ul>"); inUl = false; }
+      if (!inOl) { out.push("<ol>"); inOl = true; }
+      out.push(`<li>${ol[1]}</li>`);
+      continue;
+    }
+    closeLists();
+    if (!line.trim()) {
+      out.push("");
+    } else {
+      out.push(`<p>${line}</p>`);
+    }
+  }
+  closeLists();
+  return out.join("\n").replace(/\u0000CODEBLOCK_(\d+)\u0000/g, (_, i) => codeBlocks[Number(i)]);
+}
+
+/* ---------- 请求封装 ---------- */
+function headers(extra = {}) {
   const t = $("token").value.trim();
   if (t) localStorage.setItem("mymem_token", t);
-  return t ? { "Authorization": "Bearer " + t } : {};
+  const h = Object.assign({}, extra);
+  if (t) h["Authorization"] = "Bearer " + t;
+  return h;
 }
-async function fetchMemories(params) {
-  const resp = await fetch("/api/v1/memories?" + params, { headers: headers() });
-  if (!resp.ok) throw new Error("HTTP " + resp.status + " " + (await resp.text()).slice(0, 120));
+async function apiJson(url, opts = {}) {
+  const resp = await fetch(url, Object.assign({}, opts, { headers: headers(opts.headers || {}) }));
+  if (!resp.ok) throw new Error("HTTP " + resp.status + " " + (await resp.text()).slice(0, 140));
   return resp.json();
 }
-async function loadBase() {
-  S.base = await fetchMemories(new URLSearchParams({ limit: 500, include_archived: "true" }));
+async function loadOverview() {
+  const p = new URLSearchParams({ include_archived: S.includeArchived ? "true" : "false" });
+  S.overview = await apiJson("/api/v1/overview?" + p);
 }
-async function loadSearch(q) {
-  S.results = await fetchMemories(new URLSearchParams(
-    { limit: 500, include_archived: "true", q }));
-}
-// 全量记忆（按页拉到服务端上限为止），用于周回顾与历史版本扫描
-async function fetchAllMemories() {
-  if (S.allCache) return S.allCache;
-  const out = [];
-  for (let offset = 0; offset < 3000; offset += 500) {
-    const page = await fetchMemories(new URLSearchParams(
-      { limit: 500, offset, include_archived: "true" }));
-    out.push(...page);
-    if (page.length < 500) break;
-  }
-  S.allCache = out;
-  return out;
+async function fetchList(params) {
+  const p = new URLSearchParams(Object.assign(
+    { limit: 500, include_archived: S.includeArchived ? "true" : "false" },
+    params,
+  ));
+  if (S.date) p.set("date", S.date);
+  const key = p.toString();
+  if (!S.cache[key]) S.cache[key] = await apiJson("/api/v1/memories?" + key);
+  return S.cache[key];
 }
 
-/* ---------- 过滤 ---------- */
-function scoped(list) {
-  let x = list;
-  if (!S.includeArchived) x = x.filter((m) => !m.archived);
-  if (S.date) x = x.filter((m) => localDate(m.created_at) === S.date);
-  return x;
-}
 function sorted(list) {
   const arr = list.slice();
   arr.sort((a, b) => S.sort === "desc"
@@ -697,562 +830,411 @@ function hl(text) {
   return safe.replace(new RegExp(needle, "gi"), (m) => `<mark>${m}</mark>`);
 }
 const isRule = (m) => (m.tags || []).includes("rule");
-const ruleTag = (m) => isRule(m) ? `<span class="rule-tag">规则</span>` : "";
 
-/* ---------- 卡片 ---------- */
+/* ---------- 公共卡片 ---------- */
 function memCard(m, opts = {}) {
+  const c = catClass(m.category);
   const lines = opts.lines || 3;
-  return `<article class="mcard k-${m.category}" data-href="#/memory/${m.id}"
-      tabindex="0" role="link">
+  const plain = (m.content || "").replace(/```[\s\S]*?```/g, "[代码块]").replace(/[#*`>]/g, "");
+  return `<article class="mcard k-${c}" data-href="#/memory/${m.id}" tabindex="0" role="link">
     <div class="mem-head">
-      <span class="pill p-${m.category}">${CN[m.category]}</span>
+      <span class="pill p-${c}">${esc(catLabel(m.category))}</span>
       <h3>${hl(m.title)}</h3>
-      <span class="time">${fmtHM(m.created_at)}</span>
+      <span class="time">${fmtTime(m.created_at)}</span>
     </div>
-    <p class="prev l${lines}">${hl(m.content)}</p>
+    <p class="prev l${lines}">${hl(plain)}</p>
     <div class="mem-foot">
-      <span class="tag-agent">${esc(m.source_agent)}</span>
       <span class="proj">${esc(m.project)}</span>
-      ${ruleTag(m)}
-      ${m.archived ? '<span>已归档</span>' : ""}
-      <span class="more">查看全文 →</span>
+      <span class="tag-agent">${esc(m.source_agent)}</span>
+      ${isRule(m) ? '<span class="rule-tag">规则</span>' : ""}
+      ${m.archived ? "<span>已归档</span>" : ""}
+      <span class="more">阅读全文 →</span>
     </div>
   </article>`;
 }
 
-function ctxRow(m) {
-  return `<article class="ctx-row" data-href="#/memory/${m.id}" tabindex="0" role="link">
-    <span class="ct">${fmtTime(m.created_at)}</span>
-    <span class="cp">${esc(m.project)}</span>
-    <span class="cii">${hl(m.title)}</span>
-    <span class="ca">${esc(m.source_agent)}</span>
-  </article>`;
-}
-
-function digestCard(m) {
-  return `<article class="digest" data-href="#/memory/${m.id}" tabindex="0" role="link">
-    <div class="dname">${hl(m.title)}</div>
-    <div class="dmeta">${fmtTime(m.created_at)} · ${esc(m.project)} · ${esc(m.source_agent)}</div>
-    <div class="dbody">${hl(m.content)}</div>
-    <div class="dmore">阅读全文 →</div>
-  </article>`;
-}
-
-function flowBlock(items, label = "条改动流水") {
-  const flows = items.filter((m) => m.category === "context");
-  if (!flows.length) return "";
-  return `<div class="flow-toggle" data-n="${flows.length}">▸ ${flows.length} ${label}（点击展开）</div>
-    <div class="flow-wrap">${flows.map(ctxRow).join("")}</div>`;
-}
-
-/* ---------- 侧栏 ---------- */
-function renderSide(route) {
-  const alive = S.base.filter((m) => !m.archived);
-  $("c-all").textContent = alive.length;
-  for (const c of CAT) {
-    const local = S.base.filter((m) => m.category === c &&
-      (c === "archive" || !m.archived)).length;
-    $("c-" + c).textContent = S.countOverride[c] != null ? S.countOverride[c] : local;
+function ctxGroupHtml(items, openFirst = true) {
+  if (!items.length) return emptyState("暂无改动流水", "这一时段没有自动上报的代码改动记录。");
+  const byDay = {};
+  for (const m of items) {
+    const d = localDate(m.created_at);
+    (byDay[d] = byDay[d] || []).push(m);
   }
-  const active = route.view === "home" ? "home"
-    : route.view === "type" ? route.cat
-    : route.view === "project" ? "project" : "";
-  document.querySelectorAll("#navMain a").forEach((a) =>
+  const days = Object.keys(byDay).sort((a, b) => S.sort === "desc" ? b.localeCompare(a) : a.localeCompare(b));
+  return days.map((day, idx) => {
+    const dayItems = sorted(byDay[day]);
+    const byProj = {};
+    for (const m of dayItems) (byProj[m.project] = byProj[m.project] || []).push(m);
+    const projChips = Object.entries(byProj)
+      .sort((a, b) => b[1].length - a[1].length)
+      .map(([p, arr]) => `<span class="d-chip">${esc(p)} · ${arr.length}</span>`).join("");
+    const groupsHtml = Object.entries(byProj)
+      .sort((a, b) => b[1].length - a[1].length)
+      .map(([p, arr]) => `<div class="ctx-proj-group">
+        <div class="ctx-proj-head">
+          <span>${esc(p)}</span>
+          <span style="color:var(--muted);font-weight:600">${arr.length} 条</span>
+        </div>
+        ${arr.map((m) => `<article class="ctx-row" data-href="#/memory/${m.id}" tabindex="0" role="link">
+          <span class="ct">${fmtHM(m.created_at)}</span>
+          <span class="cii">${hl(m.title)}</span>
+          <span class="ca">${esc(m.source_agent)}</span>
+        </article>`).join("")}
+      </div>`).join("");
+    return `<details class="day-acc" ${openFirst && idx === 0 ? "open" : ""}>
+      <summary>
+        <span class="d-title">${fmtDayLabel(day)}</span>
+        <span class="d-cnt">共 ${dayItems.length} 条</span>
+        <div class="d-chips">${projChips}</div>
+      </summary>
+      <div class="day-acc-body">${groupsHtml}</div>
+    </details>`;
+  }).join("");
+}
+
+/* ---------- 侧栏渲染 ---------- */
+function renderSide(r) {
+  const ov = S.overview;
+  if (!ov) return;
+  const bc = ov.by_category || {};
+  $("c-kn").textContent = ov.knowledge_total || 0;
+  $("side-kn-total").textContent = (ov.knowledge_total || 0) + " 条";
+  $("c-decision").textContent = (bc.decision && bc.decision.count) || 0;
+  $("c-lesson").textContent = (bc.lesson && bc.lesson.count) || 0;
+  $("c-convention").textContent = (bc.convention && bc.convention.count) || 0;
+  $("c-archive").textContent = (bc.archive && bc.archive.count) || 0;
+  $("c-context").textContent = (bc.context && bc.context.count) || 0;
+
+  const active = r.view === "home" ? "home" : r.view === "type" ? r.cat : "";
+  document.querySelectorAll("#navMain a, #navLog a").forEach((a) =>
     a.classList.toggle("active", a.dataset.view === active));
 
-  const byProj = {};
-  for (const m of alive) if (m.category !== "archive")
-    byProj[m.project] = (byProj[m.project] || 0) + 1;
-  const top = Object.entries(byProj).sort((a, b) => b[1] - a[1]).slice(0, 12);
-  $("projList").innerHTML = top.map(([p, n]) =>
-    `<a href="#/project/${encodeURIComponent(p)}" class="${route.view === "project" && route.project === p ? "active" : ""}">
-      <span class="nm">${esc(p)}</span><span class="count">${n}</span></a>`).join("")
-    || `<a href="#/" class="muted">暂无项目</a>`;
-  $("sync").textContent = "最近刷新 " + fmtHM(new Date().toISOString());
+  const projs = ov.projects || [];
+  $("side-proj-total").textContent = projs.length + " 个";
+  const visibleProjs = S.showAllProjs ? projs : projs.slice(0, SIDE_PROJ_COLLAPSE_LIMIT);
+  const rest = projs.length - visibleProjs.length;
+  $("projList").innerHTML = visibleProjs.map((p) => {
+    const isAct = r.view === "project" && r.project === p.project;
+    return `<a href="#/project/${encodeURIComponent(p.project)}" class="${isAct ? "active" : ""}" title="${esc(p.project)}（知识 ${p.knowledge_count} / 总计 ${p.total}）">
+      <span class="nm">${esc(p.project)}</span>
+      <span class="p-badges">
+        ${p.knowledge_count ? `<span class="pk" title="高价值知识">${p.knowledge_count}</span>` : ""}
+        <span class="pt" title="总条数">${p.total}</span>
+      </span>
+    </a>`;
+  }).join("") + (projs.length > SIDE_PROJ_COLLAPSE_LIMIT
+    ? `<button class="proj-more-btn" id="toggleAllProjs">${S.showAllProjs ? "▴ 收起项目列表" : `▾ 展开其余 ${rest} 个项目`}</button>`
+    : "");
+
+  const toggleBtn = $("toggleAllProjs");
+  if (toggleBtn) toggleBtn.addEventListener("click", () => { S.showAllProjs = !S.showAllProjs; renderSide(r); });
+
+  // 更新新增弹窗的项目候选
+  $("projDatalist").innerHTML = projs.map((p) => `<option value="${esc(p.project)}">`).join("");
+
+  $("sync").textContent = "已同步 " + fmtHM(new Date().toISOString());
+  $("totalBadge").textContent = `全库 ${ov.total} 条`;
 }
 
 /* ---------- 路由 ---------- */
 function route() {
   const raw = (location.hash || "#/").slice(1).split("?")[0];
   const parts = raw.split("/").filter(Boolean).map(decodeURIComponent);
-  if (parts[0] === "type" && CAT.includes(parts[1]))
-    return { view: "type", cat: parts[1], id: parts[2] ? Number(parts[2]) : null };
-  if (parts[0] === "project") return { view: "project", project: parts[1] || "" };
-  if (parts[0] === "memory") return { view: "memory", id: Number(parts[1]) };
+  if (parts[0] === "type" && parts[1]) return { view: "type", cat: parts[1] };
+  if (parts[0] === "project" && parts[1]) return { view: "project", project: parts[1] };
+  if (parts[0] === "memory" && parts[1]) return { view: "memory", id: Number(parts[1]) };
   if (parts[0] === "search") return { view: "search", q: parts.slice(1).join("/") };
   return { view: "home" };
 }
 
-/* ---------- 页面：总览 ---------- */
-function pageHome() {
-  const items = scoped(S.base).filter((m) => m.category !== "archive");
-  const allAlive = S.base.filter((m) => !m.archived);
-  const projects = [...new Set(allAlive.map((m) => m.project))];
-  const agents = [...new Set(allAlive.map((m) => m.source_agent))];
-  const last = S.base.map((m) => m.created_at).sort().pop();
-  const stats = `<div class="stats">
-    <div class="stat"><div class="num">${allAlive.length}</div><div class="label">${S.base.length >= 500 ? "最近" : ""}条记忆</div></div>
-    <div class="stat"><div class="num">${projects.length}</div><div class="label">个项目</div></div>
-    <div class="stat"><div class="num">${agents.length}</div><div class="label">个 Agent</div></div>
-    <div class="stat"><div class="num" style="color:var(--decision)">${allAlive.filter((m)=>m.category==="decision").length}</div><div class="label">决策</div></div>
-    <div class="stat"><div class="num" style="color:var(--lesson)">${allAlive.filter((m)=>m.category==="lesson").length}</div><div class="label">教训</div></div>
-    <div class="stat"><div class="num" style="color:var(--convention)">${allAlive.filter((m)=>m.category==="convention").length}</div><div class="label">约定</div></div>
-    <div class="stat"><div class="num" style="color:var(--archive)">${S.base.filter((m)=>m.category==="archive").length}</div><div class="label">归档总结</div></div>
-  </div>`;
+/* ---------- 页面：工作台总览 ---------- */
+async function pageHome() {
+  const ov = S.overview;
+  const bc = ov.by_category || {};
 
-  const typeCards = CAT.map((c) => {
-    const list = S.base.filter((m) => m.category === c &&
-      (c === "archive" || !m.archived));
-    const latest = list.map((m) => m.title)[0] || "暂无记录";
-    return `<a class="type-card" href="#/type/${c}" style="--tc:${VAR[c]}">
-      <div class="tname"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${VAR[c]}"></span>${CN[c]}</div>
-      <div class="tcount" style="color:${VAR[c]}">${list.length}</div>
-      <div class="tlast">${esc(latest)}</div>
-    </a>`;
-  }).join("");
-
-  const rules = S.base.filter((m) => isRule(m) && !m.archived).slice(0, 4);
-  const rulesHtml = rules.length ? `<div class="rule-box">
-      <div class="rt">生效规则 · ${rules.length}</div>
-      ${rules.map((m) => `<div class="rule-item" data-href="#/memory/${m.id}" tabindex="0" role="link">
-        <span class="rt-flag">规则</span><span class="rt-title">${esc(m.title)}</span>
-        <span class="rt-body">${esc(m.content)}</span></div>`).join("")}
-    </div>` : "";
-
-  const digests = S.base.filter((m) => m.category === "archive").slice(0, 2);
-  const digestHtml = digests.length ? `
-    <div class="section-head"><h2 class="section">最近总结</h2>
-      <a class="more-link" href="#/type/archive">全部归档 →</a></div>
-    ${digests.map(digestCard).join("")}` : "";
-
-  const days = {};
-  for (const m of items) (days[localDate(m.created_at)] = days[localDate(m.created_at)] || []).push(m);
-  const dayKeys = Object.keys(days).sort().reverse();
-  const recentHtml = dayKeys.slice(0, 6).map((day) => {
-    const list = days[day];
-    const highs = sorted(list).filter((m) => m.category !== "context");
-    const cnt = {};
-    for (const m of list) cnt[m.category] = (cnt[m.category] || 0) + 1;
-    const chips = CAT.filter((c) => cnt[c]).map((c) =>
-      `<span class="pill p-${c}">${CN[c]} ${cnt[c]}</span>`).join("");
-    return `<div class="day">
-      <div class="day-head">
-        <span class="day-date">${fmtDayLabel(day)}</span>
-        <span class="day-week">${list.length} 条</span>
-        <span class="day-cats">${chips}</span>
-        <span class="day-count">${day === localDate(new Date().toISOString()) ? "今天" : ""}</span>
+  // 如果选中了某一天，展示当天全量记录
+  if (S.date) {
+    const dayItems = await fetchList({ date: S.date });
+    const highs = sorted(dayItems.filter((m) => m.category !== "context"));
+    const flows = sorted(dayItems.filter((m) => m.category === "context"));
+    return `
+      <div class="page-head">
+        <div class="eyebrow">Daily Snapshot</div>
+        <h1>${fmtDayLabel(S.date)}</h1>
+        <div class="page-sub">当天共 ${dayItems.length} 条记录（高价值知识 ${highs.length} 条 · 改动流水 ${flows.length} 条）</div>
       </div>
-      <div class="list">${highs.slice(0, 6).map((m) => memCard(m)).join("")}</div>
-      ${flowBlock(list)}
-    </div>`;
-  }).join("");
+      <div class="notice">
+        <span>当前仅查看 ${S.date} 的记录</span>
+        <a href="#" onclick="clearDate(event)">返回完整工作台 →</a>
+      </div>
+      <div class="section-head"><h2>高价值知识（${highs.length}）</h2></div>
+      ${highs.length ? `<div class="list">${highs.map((m) => memCard(m)).join("")}</div>` : '<div class="empty">当天没有决策 / 教训 / 约定记录</div>'}
+      <div class="section-head"><h2>改动流水（${flows.length}）</h2></div>
+      ${ctxGroupHtml(flows, true)}`;
+  }
+
+  // 4宫格知识 KPI
+  const kpiHtml = `<div class="kpi-grid">${KN_CATS.map((c) => {
+    const info = bc[c] || { count: 0, latest_title: "" };
+    return `<a class="kpi-card" href="#/type/${c}" style="--tc:${catColor(c)}">
+      <div class="kpi-top">
+        <span class="kpi-name"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${catColor(c)}"></span>${catLabel(c)}</span>
+      </div>
+      <div class="kpi-num" style="color:${catColor(c)}">${info.count}</div>
+      <div class="kpi-last" title="${esc(info.latest_title)}">${esc(info.latest_title || "暂无记录")}</div>
+    </a>`;
+  }).join("")}</div>`;
+
+  // 最近14天活跃节奏条
+  const days = ov.daily_activity || [];
+  const maxDay = Math.max(1, ...days.map((d) => d.total));
+  const pulseHtml = days.length ? `<div class="pulse-box">
+    <div class="pulse-head">
+      <div class="pulse-title">最近 ${days.length} 天活跃节奏（点击柱条查看当天详情）</div>
+      <div class="pulse-legend">
+        <span><i style="background:var(--accent)"></i>高价值知识</span>
+        <span><i style="background:#cbd5e1"></i>改动流水</span>
+      </div>
+    </div>
+    <div class="pulse-bars">${days.map((d) => {
+      const hTotal = Math.max(8, Math.round((d.total / maxDay) * 52));
+      const hKn = d.knowledge_count ? Math.max(4, Math.round((d.knowledge_count / Math.max(1, d.total)) * hTotal)) : 0;
+      const hCtx = Math.max(0, hTotal - hKn);
+      return `<div class="pbar-col ${S.date === d.date ? "active" : ""}" data-day="${d.date}"
+          title="${d.date}：知识 ${d.knowledge_count} 条 / 流水 ${d.context_count} 条">
+        <div class="pbar-stack" style="height:${hTotal}px">
+          ${hCtx ? `<div class="pbar-ctx" style="height:${hCtx}px"></div>` : ""}
+          ${hKn ? `<div class="pbar-kn" style="height:${hKn}px"></div>` : ""}
+        </div>
+        <span class="pbar-lbl">${d.date.slice(5)}</span>
+      </div>`;
+    }).join("")}</div>
+  </div>` : "";
+
+  // 生效规则
+  const rules = ov.rules || [];
+  const rulesHtml = rules.length ? `<div class="rule-box">
+    <div class="rt">置顶生效规则 · ${rules.length} 条</div>
+    <div class="rule-grid">${rules.slice(0, 6).map((m) => `<div class="rule-item" data-href="#/memory/${m.id}" tabindex="0" role="link">
+      <div class="rule-item-top"><span class="rt-flag">规则</span><span class="rt-title">${esc(m.title)}</span></div>
+      <div class="rt-body">${esc(m.content)}</div>
+    </div>`).join("")}</div>
+  </div>` : "";
+
+  // 最新高价值知识流（支持分类过滤）
+  const knList = (ov.recent_knowledge || []).filter((m) => S.homeCat === "all" || m.category === S.homeCat);
+  const filterBtns = [["all", "全部"], ["decision", "决策"], ["lesson", "教训"], ["convention", "约定"], ["archive", "归档"]]
+    .map(([k, lbl]) => `<button class="fpill ${S.homeCat === k ? "active" : ""}" data-hcat="${k}">${lbl}</button>`).join("");
+
+  // 活跃项目卡片墙（优先展示有高价值知识的活跃项目）
+  const topProjs = (ov.projects || []).slice().sort((a, b) =>
+    (b.knowledge_count > 0 ? 1 : 0) - (a.knowledge_count > 0 ? 1 : 0) || b.last_at.localeCompare(a.last_at)
+  ).slice(0, 8);
+  const projWallHtml = `<div class="proj-grid">${topProjs.map((p) => `<a class="pcard" href="#/project/${encodeURIComponent(p.project)}">
+    <div class="pcard-top">
+      <span class="pcard-name">${esc(p.project)}</span>
+      <span class="pcard-time">${fmtShortDate(p.last_at)}</span>
+    </div>
+    <div class="pcard-pills">
+      ${p.decision_count ? `<span class="pill p-decision">决策 ${p.decision_count}</span>` : ""}
+      ${p.lesson_count ? `<span class="pill p-lesson">教训 ${p.lesson_count}</span>` : ""}
+      ${p.convention_count ? `<span class="pill p-convention">约定 ${p.convention_count}</span>` : ""}
+      ${p.archive_count ? `<span class="pill p-archive">归档 ${p.archive_count}</span>` : ""}
+      ${!p.knowledge_count ? `<span class="mini">仅流水 ${p.context_count} 条</span>` : `<span class="mini">流水 ${p.context_count}</span>`}
+    </div>
+  </a>`).join("")}</div>`;
 
   return `
     <div class="page-head">
-      <div class="eyebrow">Overview</div>
-      <h1>全部记忆</h1>
-      <div class="page-sub">${last ? "最近更新 " + fmtTime(last) : "尚无记录"} · 点击任意条目进入全文阅读页</div>
+      <div class="head-row">
+        <div>
+          <div class="eyebrow">Knowledge Workspace</div>
+          <h1>知识工作台</h1>
+          <div class="page-sub">全库 ${ov.knowledge_total} 条高价值知识 · ${(ov.projects || []).length} 个项目 · 最近更新 ${fmtTime(ov.last_updated)}</div>
+        </div>
+      </div>
     </div>
-    ${stats}
-    ${S.base.length >= 500 ? `<div class="notice">总览只加载了最近 500 条；点左侧类型或项目可查看该类别的完整记录。</div>` : ""}
-    <div class="type-grid">${typeCards}</div>
+    ${kpiHtml}
+    ${pulseHtml}
     ${rulesHtml}
-    ${digestHtml}
-    <div class="section-head"><h2 class="section">最近活动</h2></div>
-    ${recentHtml || emptyState("这一段我还没记住", "让 agent 跑一次任务并上报，我就在这儿收着。")}
-    ${guideHtml()}`;
+    <div class="section-head">
+      <h2>最新知识沉淀</h2>
+      <div class="filter-pills" id="homeCatPills">${filterBtns}</div>
+    </div>
+    ${knList.length ? `<div class="list">${knList.map((m) => memCard(m)).join("")}</div>` : emptyState("该分类暂无最新沉淀", "点击左上角「+ 记一条」或切换其他分类看看。")}
+    <div class="section-head">
+      <h2>活跃项目空间</h2>
+      <span class="page-sub" style="margin-left:auto">共 ${(ov.projects || []).length} 个项目，可在左侧展开全部</span>
+    </div>
+    ${projWallHtml}`;
 }
 
-/* ---------- 页面：类型 ---------- */
-function pageType(route, src) {
-  const c = route.cat;
-  let list = src.filter((m) => m.category === c);
-  if (c !== "archive" && !S.includeArchived) list = list.filter((m) => !m.archived);
-  const items = sorted(list);
-
+/* ---------- 页面：分类 ---------- */
+async function pageType(r) {
+  const c = r.cat;
+  const items = sorted(await fetchList({ category: c }));
   let body = "";
   if (!items.length) {
-    body = emptyState("这一类我还空着", "等 agent 上报后再来翻，或者换个类型看看。");
+    body = emptyState("这一类暂时还是空的", "等 agent 上报，或者点左上角「+ 记一条」手动补充。");
   } else if (c === "context") {
-    const shown = items.slice(0, S.ctxLimit);
-    const rest = items.length - shown.length;
-    body = `<div class="list">${shown.map(ctxRow).join("")}</div>` +
-      (rest > 0 ? `<div style="text-align:center;margin-top:18px">
-        <button class="ghost-btn" id="ctxMore">加载更多（剩余 ${rest} 条）</button></div>` : "");
+    body = ctxGroupHtml(items, true);
   } else if (c === "lesson") {
     body = `<div class="lesson-list">${items.map((m, i) => `
       <div class="lesson-item" data-href="#/memory/${m.id}" tabindex="0" role="link">
         <div class="lesson-no">${items.length - i}</div>
         <div class="lesson-body">
           <h3>${hl(m.title)}</h3>
-          <p class="prev">${hl(m.content)}</p>
+          <p class="prev">${hl((m.content || "").replace(/[#*`>]/g, ""))}</p>
           <div class="mem-foot">
-            <span class="tag-agent">${esc(m.source_agent)}</span>
             <span class="proj">${esc(m.project)}</span>
+            <span class="tag-agent">${esc(m.source_agent)}</span>
             <span>${fmtTime(m.created_at)}</span>
-            <span class="more">查看全文 →</span>
+            <span class="more">阅读全文 →</span>
           </div>
         </div>
       </div>`).join("")}</div>`;
   } else {
-    const groups = {};
-    for (const m of items) (groups[m.project] = groups[m.project] || []).push(m);
-    body = Object.entries(groups).map(([p, gl]) => `
-      <div class="group">
-        <div class="group-head">
-          <span class="group-name">${esc(p)}</span>
-          <span class="group-count">${gl.length} 条</span>
-          <a class="group-link" href="#/project/${encodeURIComponent(p)}">项目全貌 →</a>
-        </div>
-        <div class="list">${gl.map((m) => memCard(m, { lines: 4 })).join("")}</div>
-      </div>`).join("");
+    body = `<div class="list">${items.map((m) => memCard(m, { lines: 4 })).join("")}</div>`;
   }
-
-  const rules = c === "convention"
-    ? items.filter(isRule) : [];
-  const rulesHtml = rules.length ? `<div class="rule-box">
-      <div class="rt">其中 ${rules.length} 条是 agent 必须遵守的规则</div>
-      ${rules.slice(0, 5).map((m) => `<div class="rule-item" data-href="#/memory/${m.id}" tabindex="0" role="link">
-        <span class="rt-flag">规则</span><span class="rt-title">${esc(m.title)}</span></div>`).join("")}
-    </div>` : "";
 
   return `
     <div class="page-head">
       <div class="head-row">
         <div>
-          <div class="eyebrow" style="color:${VAR[c]}">Category</div>
-          <h1>${CN[c]}</h1>
-          <div class="page-sub">${DESC[c]}</div>
+          <div class="eyebrow" style="color:${catColor(c)}">Category</div>
+          <h1>${catLabel(c)}</h1>
+          <div class="page-sub">${DESC[c] || ""}</div>
         </div>
         <div class="head-actions">
-          <span class="page-sub">${items.length} 条</span>
+          <span class="page-sub">当前加载 ${items.length} 条</span>
           <button class="ghost-btn" id="sortBtn">${S.sort === "desc" ? "最新优先" : "最早优先"}</button>
         </div>
       </div>
     </div>
-    ${S.date ? `<div class="notice">已过滤到 ${S.date} 当天 · <a href="#" onclick="clearDate(event)">取消</a></div>` : ""}
-    ${rulesHtml}
-    ${body}
-    ${guideHtml()}`;
+    ${S.date ? `<div class="notice"><span>已过滤到 ${S.date}</span><a href="#" onclick="clearDate(event)">取消日期过滤</a></div>` : ""}
+    ${body}`;
 }
 
-/* ---------- 页面：归档 / 回顾 ---------- */
-function weekInfo(iso) {
-  const d = new Date(iso);
-  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // 周一
-  const end = new Date(start);
-  end.setDate(end.getDate() + 6);
-  const thu = new Date(start);
-  thu.setDate(thu.getDate() + 3);
-  const firstThu = new Date(thu.getFullYear(), 0, 4);
-  const wn = 1 + Math.round(
-    ((thu - firstThu) / 86400000 - 3 + ((firstThu.getDay() + 6) % 7)) / 7);
-  return {
-    key: `${start.getFullYear()}-W${pad(wn)}`,
-    label: `${start.getFullYear()} 第 ${wn} 周`,
-    range: `${pad(start.getMonth() + 1)}-${pad(start.getDate())} ~ ${pad(end.getMonth() + 1)}-${pad(end.getDate())}`,
-    start,
+/* ---------- 页面：项目空间 ---------- */
+async function pageProject(r) {
+  const p = r.project;
+  const pMeta = (S.overview.projects || []).find((x) => x.project === p) || {
+    total: 0, knowledge_count: 0, context_count: 0,
   };
-}
-
-function keyRow(m) {
-  return `<div class="key-row" data-href="#/memory/${m.id}" tabindex="0" role="link">
-    <span class="pill p-${m.category}">${CN[m.category]}</span>
-    <span class="kt">${hl(m.title)}</span>
-    <span class="kp">${esc(m.project)}</span>
-    <span class="kd">${pad(new Date(m.created_at).getMonth() + 1)}-${pad(new Date(m.created_at).getDate())}</span>
-  </div>`;
-}
-
-function pageArchive(all) {
-  let list = all;
-  if (!S.includeArchived) list = list.filter((m) => !m.archived);
-  if (S.date) list = list.filter((m) => localDate(m.created_at) === S.date);
-
-  const archives = sorted(list.filter((m) => m.category === "archive"));
-  const keys = sorted(list.filter((m) =>
-    m.category === "decision" || m.category === "lesson" || m.category === "convention"));
-  const flowCount = list.filter((m) => m.category === "context").length;
+  let items = [];
+  if (S.projTab === "knowledge") {
+    items = sorted(await fetchList({ project: p, exclude_category: "context" }));
+  } else if (S.projTab === "context") {
+    items = sorted(await fetchList({ project: p, category: "context" }));
+  } else {
+    items = sorted(await fetchList({ project: p }));
+  }
 
   let body = "";
-  if (S.reviewLens === "week") {
-    const weeks = {};
-    for (const m of list) {
-      const w = weekInfo(m.created_at);
-      const b = weeks[w.key] = weeks[w.key] || { info: w, all: [], archives: [], keys: [] };
-      b.all.push(m);
-      if (m.category === "archive") b.archives.push(m);
-      if (["decision", "lesson", "convention"].includes(m.category)) b.keys.push(m);
-    }
-    const rows = Object.values(weeks)
-      .filter((b) => b.archives.length || b.keys.length)
-      .sort((a, b) => b.info.start - a.info.start);
-    body = rows.map((b) => {
-      const ks = sorted(b.keys);
-      return `<div class="week">
-        <div class="week-head">
-          <span class="week-title">${b.info.label}</span>
-          <span class="week-range">${b.info.range}</span>
-          <span class="week-count">本期 ${b.all.length} 条 · 沉淀 ${ks.length} 条</span>
-        </div>
-        ${b.archives.map(digestCard).join("")}
-        ${ks.length ? ks.slice(0, 8).map(keyRow).join("") : '<div class="flow-note">本期没有决策 / 教训 / 约定沉淀</div>'}
-        ${ks.length > 8 ? `<div class="flow-note">另有 ${ks.length - 8} 条，可在对应类型页查看</div>` : ""}
-      </div>`;
-    }).join("") || emptyState("还没攒够可以回顾的内容", "等 agent 累积一阵子，我按周帮你收好。");
+  if (!items.length) {
+    body = S.projTab === "knowledge"
+      ? emptyState("该项目暂无高价值知识沉淀", "可切换到「改动流水」查看自动记录，或点击「+ 记一条」补充项目决策。")
+      : emptyState("暂无记录", "换个 Tab 看看吧。");
+  } else if (S.projTab === "context") {
+    body = ctxGroupHtml(items, true);
   } else {
-    const byProj = {};
-    for (const m of list) {
-      if (m.category === "context") continue;
-      const b = byProj[m.project] = byProj[m.project] || { archives: [], keys: [], last: "" };
-      if (m.category === "archive") b.archives.push(m);
-      if (["decision", "lesson", "convention"].includes(m.category)) b.keys.push(m);
-      if (m.created_at > b.last) b.last = m.created_at;
-    }
-    const rows = Object.entries(byProj)
-      .filter(([, b]) => b.archives.length || b.keys.length)
-      .sort((a, b) => b[1].last.localeCompare(a[1].last));
-    body = rows.map(([p, b]) => {
-      const ks = sorted(b.keys);
-      return `<div class="group">
-        <div class="group-head">
-          <span class="group-name" style="font-size:16px">${esc(p)}</span>
-          <span class="group-sub">总结 ${b.archives.length} · 沉淀 ${ks.length} · 最近 ${fmtTime(b.last)}</span>
-          <a class="group-link" href="#/project/${encodeURIComponent(p)}">项目全貌 →</a>
-        </div>
-        ${b.archives.map(digestCard).join("")}
-        ${ks.slice(0, 5).map(keyRow).join("")}
-      </div>`;
-    }).join("") || emptyState("还没攒够可以回顾的内容", "切换按周视角，或等 agent 继续上报。");
+    body = `<div class="list">${items.map((m) => memCard(m, { lines: 4 })).join("")}</div>`;
   }
 
   return `
     <div class="page-head">
+      <a class="back" href="#/">← 返回工作台</a>
       <div class="head-row">
         <div>
-          <div class="eyebrow" style="color:${VAR.archive}">Review</div>
-          <h1>归档总结</h1>
-          <div class="page-sub">按周 / 按项目回顾这段时间沉淀了什么 · 共 ${list.length} 条记忆</div>
+          <div class="eyebrow">Project Space</div>
+          <h1>${esc(p)}</h1>
+          <div class="page-sub">高价值知识 ${pMeta.knowledge_count} 条 · 改动流水 ${pMeta.context_count} 条 · 最近更新 ${fmtTime(pMeta.last_at)}</div>
         </div>
         <div class="head-actions">
-          <div class="seg" id="reviewSeg">
-            <button data-lens="week" class="${S.reviewLens === "week" ? "active" : ""}">按周</button>
-            <button data-lens="project" class="${S.reviewLens === "project" ? "active" : ""}">按项目</button>
+          <div class="seg" id="projSeg">
+            <button data-tab="knowledge" class="${S.projTab === "knowledge" ? "active" : ""}">核心知识 (${pMeta.knowledge_count})</button>
+            <button data-tab="context" class="${S.projTab === "context" ? "active" : ""}">改动流水 (${pMeta.context_count})</button>
+            <button data-tab="all" class="${S.projTab === "all" ? "active" : ""}">全部 (${pMeta.total})</button>
           </div>
+          <button class="ghost-btn" id="sortBtn">${S.sort === "desc" ? "最新优先" : "最早优先"}</button>
         </div>
       </div>
     </div>
-    <div class="stats">
-      <div class="stat"><div class="num">${archives.length}</div><div class="label">AI 归档总结</div></div>
-      <div class="stat"><div class="num">${keys.length}</div><div class="label">决策 / 教训 / 约定</div></div>
-      <div class="stat"><div class="num">${Object.keys(byWeekCount(list)).length}</div><div class="label">覆盖周数</div></div>
-      <div class="stat"><div class="num">${flowCount}</div><div class="label">改动流水</div></div>
-    </div>
-    ${archives.length ? "" : `<div class="notice">还没有 AI 归档总结；下面先按${S.reviewLens === "week" ? "周" : "项目"}汇总已沉淀的决策 / 教训 / 约定，等归档积累后会自动出现在每周顶部。</div>`}
-    ${body}
-    ${guideHtml()}`;
-}
-function byWeekCount(list) {
-  const out = {};
-  for (const m of list) out[weekInfo(m.created_at).key] = 1;
-  return out;
-}
-
-/* ---------- 页面：项目 ---------- */
-function pageProject(route, src) {
-  const p = route.project;
-  let list = src.filter((m) => m.project === p);
-  if (!S.includeArchived) list = list.filter((m) => !m.archived);
-  const items = sorted(list);
-  const agents = [...new Set(items.map((m) => m.source_agent))];
-  const last = items.map((m) => m.created_at).sort().pop() || "";
-  const cnt = {};
-  for (const m of items) cnt[m.category] = (cnt[m.category] || 0) + 1;
-
-  const sections = CAT.filter((c) => cnt[c]).map((c) => {
-    const gl = items.filter((m) => m.category === c);
-    const shown = c === "context" ? gl.slice(0, 8) : gl.slice(0, 6);
-    const body = c === "context"
-      ? `<div class="list">${shown.map(ctxRow).join("")}</div>`
-      : c === "archive"
-        ? shown.map(digestCard).join("")
-        : `<div class="list">${shown.map((m) => memCard(m, { lines: 4 })).join("")}</div>`;
-    const more = gl.length > shown.length
-      ? `<a class="group-link" href="#/type/${c}">查看全部 ${gl.length} 条 →</a>` : "";
-    return `<div class="group">
-      <div class="group-head">
-        <span class="dot" style="width:9px;height:9px;border-radius:50%;background:${VAR[c]}"></span>
-        <span class="group-name" style="font-size:15px">${CN[c]}</span>
-        <span class="group-count">${gl.length} 条</span>
-        ${more}
-      </div>
-      ${body}
-    </div>`;
-  }).join("");
-
-  return `
-    <div class="page-head">
-      <a class="back" href="#/">← 返回总览</a>
-      <div class="eyebrow">Project</div>
-      <h1>${esc(p)}</h1>
-      <div class="page-sub">${items.length} 条记忆 · ${agents.length} 个 Agent · 最近 ${fmtTime(last)}</div>
-    </div>
-    <div class="stats">
-      ${CAT.filter((c) => cnt[c]).map((c) =>
-        `<div class="stat"><div class="num" style="color:${VAR[c]};font-size:18px">${cnt[c]}</div>
-         <div class="label">${CN[c]}</div></div>`).join("")}
-    </div>
-    ${sections || emptyState("这个项目我还没记住东西", "等它跑完第一个任务，我就有东西可记了。")}
-    ${guideHtml()}`;
+    ${body}`;
 }
 
 /* ---------- 页面：搜索 ---------- */
-function pageSearch(route) {
-  const q = route.q || "";
-  const items = sorted(scoped(S.results));
+async function pageSearch(r) {
+  const q = r.q || "";
+  S.q = q;
+  const items = sorted(await fetchList({ q }));
+  const highs = items.filter((m) => m.category !== "context");
+  const flows = items.filter((m) => m.category === "context");
   return `
     <div class="page-head">
+      <a class="back" href="#/">← 返回工作台</a>
       <div class="eyebrow">Search</div>
       <h1>“${esc(q)}”</h1>
-      <div class="page-sub">${items.length} 条匹配结果 · 标题与正文均已检索</div>
+      <div class="page-sub">共 ${items.length} 条匹配（高价值知识 ${highs.length} 条 · 改动流水 ${flows.length} 条）</div>
     </div>
-    ${items.length ? `<div class="list">${items.map((m) => memCard(m, { lines: 5 })).join("")}</div>`
-      : emptyState("没找到，换个短一点的词试试？", "标题和正文我都翻过了。")}
-    ${guideHtml()}`;
+    ${highs.length ? `<div class="section-head"><h2>高价值知识（${highs.length}）</h2></div><div class="list">${highs.map((m) => memCard(m, { lines: 4 })).join("")}</div>` : ""}
+    ${flows.length ? `<div class="section-head"><h2>改动流水（${flows.length}）</h2></div>${ctxGroupHtml(flows, !highs.length)}` : ""}
+    ${!items.length ? emptyState("没找到匹配内容", "换个更短的关键词试试？标题与正文均已检索。") : ""}`;
 }
 
 /* ---------- 页面：详情 ---------- */
-async function historyChain(m, src) {
-  const chain = [];
-  const seen = new Set([m.id]);
-  let cur = m, guard = 0;
-  while (cur.supersedes_id && guard++ < 10 && !seen.has(cur.supersedes_id)) {
-    let p = src.find((x) => x.id === cur.supersedes_id);
-    if (!p) {
-      const resp = await fetch("/api/v1/memories/" + cur.supersedes_id,
-        { headers: headers() });
-      if (!resp.ok) break;
-      p = await resp.json();
-    }
-    seen.add(p.id);
-    chain.unshift(p);
-    cur = p;
-  }
-  chain.push(m);
-  let frontier = [m.id];
-  for (let i = 0; i < 10; i++) {
-    const kids = src.filter((x) => frontier.includes(x.supersedes_id) &&
-      !seen.has(x.id)).sort((a, b) => a.created_at.localeCompare(b.created_at));
-    if (!kids.length) break;
-    kids.forEach((k) => { chain.push(k); seen.add(k.id); });
-    frontier = kids.map((k) => k.id);
-  }
-  return chain;
-}
-
-async function pageMemory(route) {
-  const id = route.id;
-  let m = S.base.find((x) => x.id === id) || S.results.find((x) => x.id === id);
-  if (!m) {
-    const resp = await fetch("/api/v1/memories/" + id, { headers: headers() });
-    if (!resp.ok) return emptyState("这条我没翻到", "可能已经被删掉了。");
-    m = await resp.json();
+async function pageMemory(r) {
+  let m;
+  try {
+    m = await apiJson("/api/v1/memories/" + r.id);
+  } catch (e) {
+    return emptyState("这条记忆没找到", "可能已经被删除了。");
   }
   S.current = m;
-  const back = m.category === "context" || m.category === "archive"
-    ? `#/type/${m.category}` : `#/type/${m.category}`;
-  const pSrc = await scopedSource("proj:" + m.project, { project: m.project },
-    (x) => x.project === m.project);
-  const t0 = new Date(m.created_at).getTime();
-  const batch = pSrc.filter((x) => x.id !== m.id && x.project === m.project &&
-    x.source_agent === m.source_agent &&
-    Math.abs(new Date(x.created_at).getTime() - t0) <= 5000)
-    .sort((a, b) => a.created_at.localeCompare(b.created_at));
-  const versions = await historyChain(m, pSrc);
-  const sesId = (m.content.match(/ses_[A-Za-z0-9]{8,}/) || [])[0] || "";
-  const related = sorted(pSrc.filter((x) => x.id !== m.id &&
-    x.project === m.project && !x.archived &&
-    (x.category === m.category || x.category === "decision" ||
-     x.category === "convention"))).slice(0, 5);
-  const historyHtml = versions.length > 1 ? `<div class="block">
-      <div class="block-head"><h2>版本历史</h2><span class="n">${versions.length} 个版本</span></div>
-      <div class="block-note">沿 supersedes_id 追溯：当前版本替代过的旧记录</div>
-      ${versions.map((v, i) => `<div class="ver-row ${v.id === m.id ? "cur" : ""}"
-          ${v.id === m.id ? "" : `data-href="#/memory/${v.id}"`} tabindex="0" role="link">
-        <span class="ver-no">v${i + 1}</span>
-        <span class="vt">${esc(v.title)}</span>
-        <span class="vt2">${esc(v.source_agent)} · ${fmtTime(v.created_at)}</span>
-        <span class="vt2 ver-state">${v.id === m.id ? "当前查看" :
-          (v.status === "superseded" ? "已被覆盖" : "更新版本")}</span>
-      </div>`).join("")}
-    </div>` : "";
-  const batchHtml = `<div class="block">
-      <div class="block-head"><h2>来源会话</h2>
-        <span class="n">${batch.length ? `同批 ${batch.length + 1} 条` : "单独上报"}</span></div>
-      <div class="block-note">同项目、同 Agent、上报时间相差 5 秒内，按写入批次推断当时的上下文</div>
-      <div class="batch-item cur">
-        <span class="pill p-${m.category}">${CN[m.category]}</span>
-        <span class="bt">${esc(m.title)}</span>
-        <span class="btime">${fmtHM(m.created_at)} · 当前</span>
-      </div>
-      ${batch.slice(0, 12).map((x) => `<div class="batch-item" data-href="#/memory/${x.id}" tabindex="0" role="link">
-        <span class="pill p-${x.category}">${CN[x.category]}</span>
-        <span class="bt">${esc(x.title)}</span>
-        <span class="btime">${fmtHM(x.created_at)}</span>
-      </div>`).join("")}
-      ${batch.length > 12 ? `<div class="flow-note">同批还有 ${batch.length - 12} 条未显示</div>` : ""}
-      ${batch.length ? "" : '<div class="batch-empty">没有找到同批上报的其他条目</div>'}
-    </div>`;
+  const c = catClass(m.category);
+  const back = `#/type/${c}`;
+  const related = (await fetchList({ project: m.project, exclude_category: "context", limit: 10 }))
+    .filter((x) => x.id !== m.id).slice(0, 5);
+
   return `
     <div class="detail-wrap">
-      <a class="back" href="${back}">← 返回${CN[m.category]}列表</a>
-      <div class="detail-head">
-        <div class="pills">
-          <span class="pill p-${m.category}">${CN[m.category]}</span>
-          ${isRule(m) ? '<span class="pill" style="background:rgba(255,105,0,.12);color:#d95700">规则</span>' : ""}
-          ${m.archived ? '<span class="pill" style="background:#efece7;color:#8a857e">已归档</span>' : ""}
-          ${m.status === "superseded" ? '<span class="pill" style="background:#fdeaea;color:#b3261e">已被覆盖</span>' : ""}
+      <a class="back" href="${back}">← 返回${catLabel(m.category)}</a>
+      <article class="detail-card">
+        <div class="detail-head">
+          <div class="pills">
+            <span class="pill p-${c}">${esc(catLabel(m.category))}</span>
+            ${isRule(m) ? '<span class="pill" style="background:rgba(255,105,0,.12);color:#d95700">规则</span>' : ""}
+            ${m.archived ? '<span class="pill" style="background:#efece6;color:#868078">已归档</span>' : ""}
+            ${m.status === "superseded" ? '<span class="pill" style="background:#fdeaea;color:#b3261e">已被覆盖</span>' : ""}
+          </div>
+          <h1>${esc(m.title)}</h1>
+          <div class="detail-meta">
+            <span>项目 <a href="#/project/${encodeURIComponent(m.project)}" style="color:var(--accent-deep);font-weight:700">${esc(m.project)}</a></span>
+            <span>来源 <b>${esc(m.source_agent)}</b></span>
+            ${m.source_system ? `<span>系统 <b>${esc(m.source_system)}</b></span>` : ""}
+            <span>创建 <b>${fmtTime(m.created_at)}</b></span>
+            ${m.updated_at !== m.created_at ? `<span>更新 <b>${fmtTime(m.updated_at)}</b></span>` : ""}
+            <span>#${m.id}</span>
+          </div>
         </div>
-        <h1>${esc(m.title)}</h1>
-        <div class="detail-meta">
-          <span>项目 <b>${esc(m.project)}</b></span>
-          <span>来源 <b>${esc(m.source_agent)}</b></span>
-          ${sesId ? `<span>会话 <b>${esc(sesId)}</b></span>` : ""}
-          ${m.source_system ? `<span>系统 <b>${esc(m.source_system)}</b></span>` : ""}
-          <span>创建 <b>${fmtTime(m.created_at)}</b></span>
-          ${m.updated_at !== m.created_at ? `<span>更新 <b>${fmtTime(m.updated_at)}</b></span>` : ""}
-          <span>#${m.id}</span>
+        <div class="md-body">${renderMarkdown(m.content)}</div>
+        ${(m.tags || []).length ? `<div class="detail-tags">${m.tags.map((t) => `<span class="dtag"># ${esc(t)}</span>`).join("")}</div>` : ""}
+        <div class="detail-actions">
+          <button class="primary-btn" id="copyBtn">复制全文</button>
+          <button class="ghost-btn" id="editBtn">编辑</button>
+          <button class="ghost-btn" id="archToggleBtn">${m.archived ? "取消归档" : "归档"}</button>
+          <button class="ghost-btn danger" id="delBtn" style="margin-left:auto">删除</button>
         </div>
-      </div>
-      <div class="detail-body">${esc(m.content)}</div>
-      ${(m.tags || []).length ? `<div class="detail-tags">${m.tags.map((t) => `<span class="dtag">${esc(t)}</span>`).join("")}</div>` : ""}
-      <div class="detail-actions">
-        <button class="primary-btn" id="copyBtn">复制全文</button>
-        <a class="ghost-btn" style="padding:10px 18px" href="${back}">返回列表</a>
-      </div>
-      ${historyHtml}
-      ${batchHtml}
-      ${related.length ? `<div class="related">
-        <h2>同项目相关</h2>
-        ${related.map((r) => `<div class="rel-item" data-href="#/memory/${r.id}">
-          <span class="pill p-${r.category}">${CN[r.category]}</span>
-          <span class="rel-time">${fmtTime(r.created_at)}</span>
-          <span class="rel-title">${esc(r.title)}</span>
+      </article>
+      ${related.length ? `<div class="block">
+        <div class="block-head"><h2>同项目核心知识</h2></div>
+        ${related.map((x) => `<div class="rel-item" data-href="#/memory/${x.id}">
+          <span class="pill p-${catClass(x.category)}">${esc(catLabel(x.category))}</span>
+          <span class="rel-title">${esc(x.title)}</span>
+          <span class="rel-time">${fmtShortDate(x.created_at)}</span>
         </div>`).join("")}
       </div>` : ""}
     </div>`;
-}
-
-/* ---------- 通用 ---------- */
-async function scopedSource(key, params, filterFn) {
-  // base 只有最近 500 条；未截断时直接本地过滤，截断则按条件取服务端全量
-  if (S.base.length < 500) return S.base.filter(filterFn);
-  if (!S.cache[key]) {
-    S.cache[key] = await fetchMemories(new URLSearchParams(
-      Object.assign({ limit: 500, include_archived: "true" }, params)));
-  }
-  return S.cache[key];
 }
 
 function emptyState(title, sub) {
@@ -1260,149 +1242,186 @@ function emptyState(title, sub) {
     <img class="mascot" src="/ui/schierke.png" alt="Schierke">
     <div class="etitle">${esc(title)}</div>
     <div>${esc(sub)}</div>
-    <div class="actions">
-      <a href="#/">查看总览</a>
-      <a href="#/type/decision">看决策</a>
-    </div>
   </div>`;
 }
-function guideHtml() {
-  return `<details class="guide-wrap">
-    <summary>Schierke 接入指引（不常用，默认收起）</summary>
-    <div class="guide">
-      <div class="guide-sub">服务地址 http://1.92.76.106</div>
-      <div class="guide-steps">
-        <div class="step"><span class="step-no">1</span><div><div class="step-name">代码改动自动上报</div>
-          <pre>python scripts/mymem_autoreport.py --project &lt;项目名&gt; --agent &lt;agent名&gt;</pre></div></div>
-        <div class="step"><span class="step-no">2</span><div><div class="step-name">对话结论 / 手动上报</div>
-          <pre>python scripts/mymem_hook.py digest.json</pre></div></div>
-        <div class="step"><span class="step-no">3</span><div><div class="step-name">会话开始读取项目必读记忆</div>
-          <pre>POST /api/v1/bootstrap?project=&lt;项目名&gt;
-（或 MCP 工具 memory_bootstrap）</pre></div></div>
-        <div class="step"><span class="step-no">4</span><div><div class="step-name">各 Agent 配置模板</div>
-          <pre>hooks/ 目录
-trae_rules.md · claude_code_settings.json
-cursor_hooks.json · codex_config.toml</pre></div></div>
-      </div>
-      <div class="guide-sub" style="margin:14px 0 0">上报内容按 <code>--project</code> 隔离，个人 / 公司项目互不可见。</div>
-    </div>
-  </details>`;
-}
 
-/* ---------- 渲染 ---------- */
+/* ---------- 渲染调度 ---------- */
 async function render() {
   const r = route();
   $("error").style.display = "none";
+  if (r.view !== "search") S.q = "";
   let html = "";
   try {
-    if (r.view === "search") {
-      if (r.q !== S.q || !S.results.length) { S.q = r.q; await loadSearch(r.q); }
-      html = pageSearch(r);
-    } else if (r.view === "type") {
-      if (r.cat === "archive") {
-        const all = await fetchAllMemories();
-        S.countOverride.archive = all.filter((m) => m.category === "archive").length;
-        html = pageArchive(all);
-      } else {
-        const src = await scopedSource("cat:" + r.cat, { category: r.cat },
-          (m) => m.category === r.cat);
-        S.countOverride[r.cat] = src.filter((m) => m.category === r.cat &&
-          (r.cat === "archive" || S.includeArchived || !m.archived)).length;
-        html = pageType(r, src);
-      }
-    } else if (r.view === "project") {
-      const src = await scopedSource("proj:" + r.project, { project: r.project },
-        (m) => m.project === r.project);
-      html = pageProject(r, src);
-    } else if (r.view === "memory") {
-      html = await pageMemory(r);
-    } else {
-      html = pageHome();
-    }
+    if (!S.overview) await loadOverview();
+    if (r.view === "home") html = await pageHome();
+    else if (r.view === "type") html = await pageType(r);
+    else if (r.view === "project") html = await pageProject(r);
+    else if (r.view === "search") html = await pageSearch(r);
+    else if (r.view === "memory") html = await pageMemory(r);
   } catch (e) {
     $("error").textContent = "加载失败：" + e.message;
     $("error").style.display = "block";
-    html = "";
   }
   $("view").innerHTML = html;
   renderSide(r);
-  bindSort();
-  const more = $("ctxMore");
-  if (more) more.addEventListener("click", () => { S.ctxLimit += 200; render(); });
-  const rseg = $("reviewSeg");
-  if (rseg) rseg.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b || !b.dataset.lens) return;
-    S.reviewLens = b.dataset.lens;
-    render();
-  });
-  const copyBtn = $("copyBtn");
-  if (copyBtn) {
-    copyBtn.addEventListener("click", () => {
-      const m = S.current;
-      copyText(m ? m.title + "\n\n" + m.content : "");
-    });
-  }
+  bindPageEvents();
   window.scrollTo(0, 0);
 }
-function bindSort() {
-  const b = $("sortBtn");
-  if (!b) return;
-  b.addEventListener("click", () => {
-    S.sort = S.sort === "desc" ? "asc" : "desc";
+
+function bindPageEvents() {
+  const sortBtn = $("sortBtn");
+  if (sortBtn) sortBtn.addEventListener("click", () => { S.sort = S.sort === "desc" ? "asc" : "desc"; render(); });
+
+  const homePills = $("homeCatPills");
+  if (homePills) homePills.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-hcat]");
+    if (!b) return;
+    S.homeCat = b.dataset.hcat;
     render();
+  });
+
+  const projSeg = $("projSeg");
+  if (projSeg) projSeg.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-tab]");
+    if (!b) return;
+    S.projTab = b.dataset.tab;
+    render();
+  });
+
+  const copyBtn = $("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", async () => {
+    const m = S.current;
+    if (!m) return;
+    const txt = m.title + "\n\n" + m.content;
+    try { await navigator.clipboard.writeText(txt); }
+    catch { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+    copyBtn.textContent = "已复制 ✓";
+    setTimeout(() => { if ($("copyBtn")) $("copyBtn").textContent = "复制全文"; }, 1600);
+  });
+
+  const editBtn = $("editBtn");
+  if (editBtn && S.current) editBtn.addEventListener("click", () => openModal(S.current));
+
+  const archBtn = $("archToggleBtn");
+  if (archBtn && S.current) archBtn.addEventListener("click", async () => {
+    const m = S.current;
+    await apiJson("/api/v1/memories/" + m.id, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ archived: !m.archived }),
+    });
+    await boot(true);
+  });
+
+  const delBtn = $("delBtn");
+  if (delBtn && S.current) delBtn.addEventListener("click", async () => {
+    const m = S.current;
+    if (!confirm(`确定永久删除「${m.title}」吗？`)) return;
+    await apiJson("/api/v1/memories/" + m.id, { method: "DELETE" });
+    location.hash = `#/type/${catClass(m.category)}`;
+    await boot(true);
   });
 }
 
-/* ---------- 交互 ---------- */
+/* ---------- 新增 / 编辑弹窗 ---------- */
+function openModal(m = null) {
+  $("fId").value = m ? m.id : "";
+  $("modalTitle").textContent = m ? "编辑记忆" : "新增一条记忆";
+  const r = route();
+  $("fProject").value = m ? m.project : (r.view === "project" ? r.project : "");
+  $("fProject").disabled = Boolean(m);
+  $("fCategory").value = m ? (ALL_CATS.includes(m.category) && m.category !== "architecture" ? m.category : "decision") : "decision";
+  $("fTitle").value = m ? m.title : "";
+  $("fContent").value = m ? m.content : "";
+  $("fTags").value = m ? (m.tags || []).join(", ") : "";
+  $("memModal").classList.add("show");
+  $("fTitle").focus();
+}
+function closeModal() { $("memModal").classList.remove("show"); }
+$("openNewBtn").addEventListener("click", () => openModal(null));
+$("closeModalBtn").addEventListener("click", closeModal);
+$("memModal").addEventListener("click", (e) => { if (e.target === $("memModal")) closeModal(); });
+$("memForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = $("fId").value;
+  const project = $("fProject").value.trim();
+  const category = $("fCategory").value;
+  const title = $("fTitle").value.trim();
+  const content = $("fContent").value.trim();
+  const tags = $("fTags").value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+  if (!project || !title || !content) return;
+  const btn = $("submitModalBtn");
+  btn.disabled = true;
+  btn.textContent = "保存中…";
+  try {
+    if (id) {
+      await apiJson("/api/v1/memories/" + id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, title, content, tags }),
+      });
+    } else {
+      const created = await apiJson("/api/v1/memories?project=" + encodeURIComponent(project) + "&agent=human", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, title, content, tags }),
+      });
+      location.hash = "#/memory/" + created.id;
+    }
+    closeModal();
+    await boot(true);
+  } catch (err) {
+    alert("保存失败：" + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "保存记忆";
+  }
+});
+
+/* ---------- 全局事件 ---------- */
 document.addEventListener("click", (e) => {
-  const flow = e.target.closest(".flow-toggle");
-  if (flow) {
-    const open = flow.classList.toggle("open");
-    const wrap = flow.nextElementSibling;
-    if (wrap) wrap.classList.toggle("show", open);
-    flow.textContent = (open ? "▾ " : "▸ ") + flow.dataset.n +
-      " 条改动流水（点击" + (open ? "收起" : "展开") + "）";
+  const dayCol = e.target.closest(".pbar-col[data-day]");
+  if (dayCol) {
+    S.date = dayCol.dataset.day;
+    $("date").value = S.date;
+    render();
     return;
   }
-  if (e.target.closest("a")) return;
+  if (e.target.closest("a, button, summary")) return;
   const item = e.target.closest("[data-href]");
   if (item) location.hash = item.dataset.href;
 });
 document.addEventListener("keydown", (e) => {
-  const t = e.target.closest("[data-href]");
-  if (t && e.key === "Enter") { location.hash = t.dataset.href; return; }
-  if (e.key === "/" && !e.target.closest("input,textarea")) {
+  if (e.key === "Escape") {
+    if ($("memModal").classList.contains("show")) { closeModal(); return; }
+    if (route().view === "memory") history.back();
+  }
+  if (e.key === "/" && !e.target.closest("input, textarea, select")) {
     e.preventDefault(); $("q").focus();
   }
-  if (e.key === "Escape" && route().view === "memory") history.back();
 });
 
 $("searchForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const q = $("q").value.trim();
-  S.results = [];
   location.hash = q ? "#/search/" + encodeURIComponent(q) : "#/";
   if (!q) render();
 });
 $("q").addEventListener("input", () => {
-  if (!$("q").value.trim() && route().view === "search") { S.results = []; location.hash = "#/"; }
+  if (!$("q").value.trim() && route().view === "search") location.hash = "#/";
 });
-$("date").addEventListener("change", () => { S.date = $("date").value; render(); });
-$("arch").addEventListener("change", () => {
-  S.includeArchived = $("arch").checked; S.countOverride = {}; render();
-});
+$("date").addEventListener("change", () => { S.date = $("date").value; S.cache = {}; render(); });
+$("arch").addEventListener("change", () => { S.includeArchived = $("arch").checked; boot(true); });
 $("clearFilter").addEventListener("click", () => {
   S.date = ""; $("date").value = "";
   S.includeArchived = false; $("arch").checked = false;
-  render();
+  boot(true);
 });
 $("reload").addEventListener("click", () => boot(true));
+
 $("exportBtn").addEventListener("click", async () => {
   const btn = $("exportBtn");
-  const label = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = "导出中…";
+  btn.disabled = true; btn.textContent = "导出中";
   try {
     const resp = await fetch("/api/v1/export", { headers: headers() });
     if (!resp.ok) throw new Error("HTTP " + resp.status);
@@ -1414,72 +1433,46 @@ $("exportBtn").addEventListener("click", async () => {
     a.download = m ? m[1] : "mymem-export.zip";
     a.click();
     URL.revokeObjectURL(a.href);
-    btn.textContent = "已导出 ✓";
-  } catch (e) {
-    btn.textContent = "导出失败";
-  } finally {
-    setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 2500);
-  }
+    btn.textContent = "已导出";
+  } catch { btn.textContent = "失败"; }
+  finally { setTimeout(() => { btn.textContent = "导出"; btn.disabled = false; }, 2000); }
 });
 $("importBtn").addEventListener("click", () => $("importFile").click());
 $("importFile").addEventListener("change", async () => {
-  const input = $("importFile");
-  const file = input.files && input.files[0];
+  const file = $("importFile").files && $("importFile").files[0];
   if (!file) return;
   const btn = $("importBtn");
-  const label = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = "导入中…";
+  btn.disabled = true; btn.textContent = "导入中";
   try {
-    const text = await file.text();
     const resp = await fetch("/api/v1/import", {
       method: "POST",
-      headers: Object.assign({ "Content-Type": "application/json" }, headers()),
-      body: text,
+      headers: headers({ "Content-Type": "application/json" }),
+      body: await file.text(),
     });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) throw new Error(data.detail || ("HTTP " + resp.status));
-    btn.textContent = `导入 ${data.imported} 条，跳过 ${data.skipped}`;
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
     await boot(true);
-  } catch (e) {
-    btn.textContent = "导入失败";
-  } finally {
-    input.value = "";
-    setTimeout(() => { btn.textContent = label; btn.disabled = false; }, 3000);
-  }
+    btn.textContent = "完成";
+  } catch { btn.textContent = "失败"; }
+  finally { $("importFile").value = ""; setTimeout(() => { btn.textContent = "导入"; btn.disabled = false; }, 2000); }
 });
 window.addEventListener("hashchange", () => render());
 
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    $("copyBtn").textContent = "已复制 ✓";
-    setTimeout(() => { if ($("copyBtn")) $("copyBtn").textContent = "复制全文"; }, 1800);
-  } catch (e) {
-    const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); ta.remove();
-    if ($("copyBtn")) $("copyBtn").textContent = "已复制 ✓";
-  }
-}
 function clearDate(e) {
-  e.preventDefault(); S.date = ""; $("date").value = ""; render();
+  e.preventDefault(); S.date = ""; $("date").value = ""; S.cache = {}; render();
 }
 
-/* ---------- 启动 ---------- */
-async function boot(force) {
-  $("sync").textContent = "加载中…";
-  S.cache = {}; S.countOverride = {}; S.allCache = null;
+async function boot() {
+  $("sync").textContent = "同步中…";
+  S.cache = {}; S.overview = null;
   try {
-    await loadBase();
-    render();
+    await loadOverview();
+    await render();
   } catch (e) {
     $("error").textContent = "加载失败：" + e.message;
     $("error").style.display = "block";
   }
 }
 $("token").value = localStorage.getItem("mymem_token") || "";
-S.token = $("token").value;
 boot();
 </script>
 </body>

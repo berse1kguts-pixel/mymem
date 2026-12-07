@@ -65,8 +65,21 @@ def create_memory(project: str = Query(...), agent: str = Query("manual"),
     return _out(data)
 
 
+@router.get("/overview")
+def get_overview(include_archived: bool = False):
+    """全库工作台聚合统计：返回真实的分类计数、全量项目清单、活跃趋势与最新知识流。"""
+    conn = db.get_conn()
+    scope = security.current_scope()
+    data = db.overview_stats(conn, include_archived=include_archived,
+                             project_scope=scope)
+    data["rules"] = [_out(r) for r in data["rules"]]
+    data["recent_knowledge"] = [_out(r) for r in data["recent_knowledge"]]
+    return data
+
+
 @router.get("/memories", response_model=list[models.MemoryOut])
 def list_memories(project: str | None = None, category: str | None = None,
+                  exclude_category: str | None = None,
                   q: str | None = None,
                   date: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
                   include_archived: bool = False,
@@ -78,7 +91,8 @@ def list_memories(project: str | None = None, category: str | None = None,
         _guard(project, "read", detail="search q=%s" % (q or ""))
     rows = db.search_memories(conn, project, category, q, date,
                               include_archived, include_superseded,
-                              limit, offset, rule_only=rule)
+                              limit, offset, rule_only=rule,
+                              exclude_category=exclude_category)
     return [_out(r) for r in rows]
 
 

@@ -23,6 +23,17 @@ except ImportError:
 # 保留命名空间：项目无关的个人复盘 / 日常总结（retro 模块专用）
 PERSONAL_PROJECT = "personal"
 
+# 核心业务常量（避免魔法值散落）
+CATEGORY_CONTEXT = "context"
+CATEGORY_ARCHIVE = "archive"
+CATEGORY_DECISION = "decision"
+CATEGORY_LESSON = "lesson"
+CATEGORY_CONVENTION = "convention"
+STATUS_ACTIVE = "active"
+OVERVIEW_RECENT_LIMIT = 30
+OVERVIEW_RULES_LIMIT = 10
+OVERVIEW_DAYS_LIMIT = 14
+
 _SQLITE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS memories (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -283,7 +294,8 @@ def search_memories(conn, project: str | None = None,
                     include_archived: bool = False,
                     include_superseded: bool = False,
                     limit: int = 50, offset: int = 0,
-                    rule_only: bool = False) -> list[dict]:
+                    rule_only: bool = False,
+                    exclude_category: str | None = None) -> list[dict]:
     where = []
     params: list = []
     if project:
@@ -292,6 +304,9 @@ def search_memories(conn, project: str | None = None,
     if category:
         where.append("m.category = ?")
         params.append(category)
+    if exclude_category:
+        where.append("m.category != ?")
+        params.append(exclude_category)
     if rule_only:
         where.append("m.tags LIKE '%\"rule\"%'")
     if date:
@@ -475,3 +490,137 @@ def audit_rows(conn, project: str | None = None, limit: int = 50) -> list[dict]:
             "SELECT * FROM audit_log ORDER BY id DESC LIMIT ?",
             (limit,)).fetchall()
     return [dict(r) for r in rows]
+
+
+def overview_stats(conn, include_archived: bool = False,
+                   project_scope: str | None = None) -> dict:
+    """全库聚合统计：用于工作台总览与侧栏导航，避免受单次 limit 截断影响。"""
+    base_where = ["status = ?"]
+    base_params: list = [STATUS_ACTIVE]
+    if project_scope and project_scope != "*":
+        base_where.append("project = ?")
+        base_params.append(project_scope)
+
+    # 非 archive 类按 include_archived 过滤；archive 类始终统计
+    vis_where = list(base_where)
+    vis_params = list(base_params)
+    if not include_archived:
+        vis_where.append("(archived = 0 OR category = ?)")
+        vis_params.append(CATEGORY_ARCHIVE)
+    vis_sql = " AND ".join(vis_where)
+
+    # 1. 按分类聚合
+    cat_rows = conn.execute(
+        f"SELECT category, COUNT(*) AS cnt, MAX(created_at) AS last_at "
+        f"FROM memories WHERE {vis_sql} GROUP BY category",
+        vis_params,
+    ).fetchall()
+    by_category: dict[str, dict] = {}
+    total = 0
+    knowledge_total = 0
+    last_updated = ""
+    for r in cat_rows:
+        cat = r["category"]
+        cnt = int(r["cnt"] or 0)
+        lat = r["last_at"] or ""
+        by_category[cat] = {"count": cnt, "last_at": lat, "latest_title": ""}
+        total += cnt
+        if cat != CATEGORY_CONTEXT:
+            knowledge_total += cnt
+        if lat > last_updated:
+            last_updated = lat
+
+    # 补齐各分类最新一条标题（仅查已有分类，次数 <= 6）
+    for cat in list(by_category.keys()):
+        top_row = conn.execute(
+            f"SELECT title FROM memories WHERE {vis_sql} AND category = ? "
+            f"ORDER BY created_at DESC LIMIT 1",
+            vis_params + [cat],
+        ).fetchone()
+        if top_row:
+            by_category[cat]["latest_title"] = top_row["title"]
+
+    # 2. 按项目聚合（区分高价值知识数与总条数）
+    proj_rows = conn.execute(
+        f"SELECT project, COUNT(*) AS total, "
+        f"SUM(CASE WHEN category != ? THEN 1 ELSE 0 END) AS knowledge_count, "
+        f"SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) AS decision_count, "
+        f"SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) AS lesson_count, "
+        f"SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) AS convention_count, "
+        f"SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) AS archive_count, "
+        f"SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) AS context_count, "
+        f"MAX(created_at) AS last_at "
+        f"FROM memories WHERE {vis_sql} "
+        f"GROUP BY project ORDER BY last_at DESC",
+        [CATEGORY_CONTEXT, CATEGORY_DECISION, CATEGORY_LESSON,
+         CATEGORY_CONVENTION, CATEGORY_ARCHIVE, CATEGORY_CONTEXT] + vis_params,
+    ).fetchall()
+    projects = [
+        {
+            "project": r["project"],
+            "total": int(r["total"] or 0),
+            "knowledge_count": int(r["knowledge_count"] or 0),
+            "decision_count": int(r["decision_count"] or 0),
+            "lesson_count": int(r["lesson_count"] or 0),
+            "convention_count": int(r["convention_count"] or 0),
+            "archive_count": int(r["archive_count"] or 0),
+            "context_count": int(r["context_count"] or 0),
+            "last_at": r["last_at"] or "",
+        }
+        for r in proj_rows
+    ]
+
+    # 3. 按 Agent 聚合
+    agent_rows = conn.execute(
+        f"SELECT source_agent, COUNT(*) AS cnt FROM memories WHERE {vis_sql} "
+        f"GROUP BY source_agent ORDER BY cnt DESC",
+        vis_params,
+    ).fetchall()
+    agents = [{"agent": r["source_agent"], "count": int(r["cnt"] or 0)} for r in agent_rows]
+
+    # 4. 最近 14 天每日活跃统计
+    day_rows = conn.execute(
+        f"SELECT SUBSTR(created_at, 1, 10) AS day, COUNT(*) AS total, "
+        f"SUM(CASE WHEN category != ? THEN 1 ELSE 0 END) AS knowledge_count, "
+        f"SUM(CASE WHEN category = ? THEN 1 ELSE 0 END) AS context_count "
+        f"FROM memories WHERE {vis_sql} "
+        f"GROUP BY SUBSTR(created_at, 1, 10) ORDER BY day DESC LIMIT ?",
+        [CATEGORY_CONTEXT, CATEGORY_CONTEXT] + vis_params + [OVERVIEW_DAYS_LIMIT],
+    ).fetchall()
+    daily_activity = [
+        {
+            "date": r["day"],
+            "total": int(r["total"] or 0),
+            "knowledge_count": int(r["knowledge_count"] or 0),
+            "context_count": int(r["context_count"] or 0),
+        }
+        for r in reversed(day_rows)
+    ]
+
+    # 5. 生效规则（带 rule 标签，使用参数绑定避免 PyMySQL 把 % 误解析为格式化占位符）
+    rule_where = list(base_where) + ["archived = 0", "tags LIKE ?"]
+    rule_rows = conn.execute(
+        f"SELECT * FROM memories WHERE {' AND '.join(rule_where)} "
+        f"ORDER BY updated_at DESC LIMIT ?",
+        base_params + ['%"rule"%', OVERVIEW_RULES_LIMIT],
+    ).fetchall()
+
+    # 6. 最新高价值知识流（排除 context 流水）
+    recent_rows = conn.execute(
+        f"SELECT * FROM memories WHERE {vis_sql} AND category != ? "
+        f"ORDER BY created_at DESC LIMIT ?",
+        vis_params + [CATEGORY_CONTEXT, OVERVIEW_RECENT_LIMIT],
+    ).fetchall()
+
+    return {
+        "total": total,
+        "knowledge_total": knowledge_total,
+        "context_total": by_category.get(CATEGORY_CONTEXT, {}).get("count", 0),
+        "last_updated": last_updated,
+        "by_category": by_category,
+        "projects": projects,
+        "agents": agents,
+        "daily_activity": daily_activity,
+        "rules": [_row_to_dict(r) for r in rule_rows],
+        "recent_knowledge": [_row_to_dict(r) for r in recent_rows],
+    }
