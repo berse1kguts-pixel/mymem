@@ -67,13 +67,29 @@ def create_memory(project: str = Query(...), agent: str = Query("manual"),
 
 @router.get("/overview")
 def get_overview(include_archived: bool = False):
-    """全库工作台聚合统计：返回真实的分类计数、全量项目清单、活跃趋势与最新知识流。"""
+    """全库工作台聚合统计：返回真实的分类计数、全量项目清单、日历活跃数据与最新知识流。"""
     conn = db.get_conn()
     scope = security.current_scope()
     data = db.overview_stats(conn, include_archived=include_archived,
                              project_scope=scope)
     data["rules"] = [_out(r) for r in data["rules"]]
     data["recent_knowledge"] = [_out(r) for r in data["recent_knowledge"]]
+    return data
+
+
+@router.get("/day")
+def get_day_detail(date: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"),
+                   project: str | None = None,
+                   include_archived: bool = False):
+    """单日复盘接口：返回指定日期的全部记忆及相邻有记录日期。"""
+    conn = db.get_conn()
+    scope = security.current_scope()
+    if project:
+        _guard(project, "read", detail="day %s" % date)
+    data = db.day_detail(conn, date=date, project=project,
+                         include_archived=include_archived,
+                         project_scope=scope)
+    data["items"] = [_out(r) for r in data["items"]]
     return data
 
 

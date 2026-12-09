@@ -32,7 +32,8 @@ CATEGORY_CONVENTION = "convention"
 STATUS_ACTIVE = "active"
 OVERVIEW_RECENT_LIMIT = 30
 OVERVIEW_RULES_LIMIT = 10
-OVERVIEW_DAYS_LIMIT = 14
+OVERVIEW_DAYS_LIMIT = 120
+DAY_DETAIL_LIMIT = 500
 
 _SQLITE_SCHEMA = """
 CREATE TABLE IF NOT EXISTS memories (
@@ -578,7 +579,7 @@ def overview_stats(conn, include_archived: bool = False,
     ).fetchall()
     agents = [{"agent": r["source_agent"], "count": int(r["cnt"] or 0)} for r in agent_rows]
 
-    # 4. 最近 14 天每日活跃统计
+    # 4. 最近 120 天每日活跃统计（支撑月历热力图与时间轴）
     day_rows = conn.execute(
         f"SELECT SUBSTR(created_at, 1, 10) AS day, COUNT(*) AS total, "
         f"SUM(CASE WHEN category != ? THEN 1 ELSE 0 END) AS knowledge_count, "
@@ -594,7 +595,7 @@ def overview_stats(conn, include_archived: bool = False,
             "knowledge_count": int(r["knowledge_count"] or 0),
             "context_count": int(r["context_count"] or 0),
         }
-        for r in reversed(day_rows)
+        for r in day_rows
     ]
 
     # 5. 生效规则（带 rule 标签，使用参数绑定避免 PyMySQL 把 % 误解析为格式化占位符）
@@ -623,4 +624,52 @@ def overview_stats(conn, include_archived: bool = False,
         "daily_activity": daily_activity,
         "rules": [_row_to_dict(r) for r in rule_rows],
         "recent_knowledge": [_row_to_dict(r) for r in recent_rows],
+    }
+
+
+def day_detail(conn, date: str, project: str | None = None,
+               include_archived: bool = False,
+               project_scope: str | None = None) -> dict:
+    """获取指定日期的全部复盘记录，并附带相邻有记录的日期用于前后跳转。"""
+    where = ["status = ?", "SUBSTR(created_at, 1, 10) = ?"]
+    params: list = [STATUS_ACTIVE, date]
+    nav_where = ["status = ?"]
+    nav_params: list = [STATUS_ACTIVE]
+
+    effective_proj = project_scope if (project_scope and project_scope != "*") else project
+    if effective_proj:
+        where.append("project = ?")
+        params.append(effective_proj)
+        nav_where.append("project = ?")
+        nav_params.append(effective_proj)
+
+    if not include_archived:
+        where.append("(archived = 0 OR category = ?)")
+        params.append(CATEGORY_ARCHIVE)
+        nav_where.append("(archived = 0 OR category = ?)")
+        nav_params.append(CATEGORY_ARCHIVE)
+
+    rows = conn.execute(
+        f"SELECT * FROM memories WHERE {' AND '.join(where)} "
+        f"ORDER BY created_at DESC LIMIT ?",
+        params + [DAY_DETAIL_LIMIT],
+    ).fetchall()
+
+    nav_sql = " AND ".join(nav_where)
+    prev_row = conn.execute(
+        f"SELECT MAX(SUBSTR(created_at, 1, 10)) AS d FROM memories "
+        f"WHERE {nav_sql} AND SUBSTR(created_at, 1, 10) < ?",
+        nav_params + [date],
+    ).fetchone()
+    next_row = conn.execute(
+        f"SELECT MIN(SUBSTR(created_at, 1, 10)) AS d FROM memories "
+        f"WHERE {nav_sql} AND SUBSTR(created_at, 1, 10) > ?",
+        nav_params + [date],
+    ).fetchone()
+
+    return {
+        "date": date,
+        "prev_date": prev_row["d"] if prev_row and prev_row["d"] else None,
+        "next_date": next_row["d"] if next_row and next_row["d"] else None,
+        "items": [_row_to_dict(r) for r in rows],
     }
