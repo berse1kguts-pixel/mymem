@@ -92,7 +92,7 @@ def test_search():
 def test_ui_page():
     r = client.get("/ui")
     assert r.status_code == 200
-    assert "Schierke" in r.text and "记忆小魔女" in r.text
+    assert "Schierke" in r.text and "时间线复盘工作台" in r.text
     assert client.get("/").status_code in (200, 307)
     for asset in ("/ui/schierke.png", "/ui/schierke-icon.png"):
         assert client.get(asset).status_code == 200

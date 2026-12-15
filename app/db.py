@@ -309,7 +309,8 @@ def search_memories(conn, project: str | None = None,
         where.append("m.category != ?")
         params.append(exclude_category)
     if rule_only:
-        where.append("m.tags LIKE '%\"rule\"%'")
+        where.append("m.tags LIKE ?")
+        params.append('%"rule"%')
     if date:
         where.append("date(m.created_at, 'localtime') = ?")
         params.append(date)
@@ -463,9 +464,9 @@ def bootstrap_rows(conn, project: str, limit: int = 20) -> list[dict]:
     rows = conn.execute(
         "SELECT * FROM memories WHERE project=? AND status='active' "
         "AND archived=0 AND category IN ('convention','decision') "
-        "ORDER BY CASE WHEN tags LIKE '%\"rule\"%' THEN 0 ELSE 1 END, "
+        "ORDER BY CASE WHEN tags LIKE ? THEN 0 ELSE 1 END, "
         "updated_at DESC LIMIT ?",
-        (project, limit),
+        (project, '%"rule"%', limit),
     ).fetchall()
     return [_row_to_dict(r) for r in rows]
 
